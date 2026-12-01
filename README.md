@@ -124,6 +124,7 @@ Claude Haiku 5.5, live, one request per document (3 documents, 26 fields, one re
 | receipt-quayside-image (PNG) | 6/6            | 5392 ms | 2408         | 578           | 0.00053    |
 
 Total for the three: $0.00198. I ran it with `pnpm smoke:live`. The first Claude call I made was rejected by the API, because my schema had too many nullable fields for structured outputs, and I fixed the schema before the run in the table.
+
 ## Testing
 
 ```bash
@@ -169,6 +170,7 @@ The evidence string is not checked against the document. The next step is to che
 Scanned PDFs with no text layer need Claude. The offline rules refuse them, and I have not added OCR.
 
 I checked the Docker image by building it and running it locally: it reports healthy, runs as a non-root user, and accepts an upload in offline mode.
+
 ## What I learned
 
 - Structured outputs have a budget. The first live call failed because every evidence string was nullable too, and the schema had 19 union-typed fields against a limit of 16. Making evidence a plain string fixed it, and a test now counts the union fields so it cannot come back quietly.
