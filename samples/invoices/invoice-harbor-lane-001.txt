@@ -1,0 +1,23 @@
+HARBOR LANE SUPPLIES LTD
+Unit 4, Quay Street, Bristol BS1 4XE
+VAT Reg No: GB 123 4567 89
+
+TAX INVOICE
+
+Invoice number: HLS-2026-0412
+Invoice date: 12 March 2026
+Due date: 11 April 2026
+Currency: EUR
+
+Bill to: Bluebird Print Works, 18 Mill Road, Leeds LS2 7PW
+
+Description              Qty    Unit price    Amount
+Printer paper A4          10          4.50     45.00
+Toner cartridge            2         38.00     76.00
+Delivery                   1          9.90      9.90
+
+Subtotal: 130.90
+VAT 20%: 26.18
+Total due: 157.08
+
+Payment terms: 30 days. Please quote the invoice number with your payment.

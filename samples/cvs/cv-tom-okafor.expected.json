@@ -1,0 +1,17 @@
+{
+  "type": "cv",
+  "fields": {
+    "name": "Tom Okafor",
+    "email": "tom.okafor@example.org",
+    "phone": "07700 900456",
+    "location": "Manchester, UK",
+    "summary": "Warehouse supervisor who moved into logistics planning. Keeps delivery schedules accurate.",
+    "skills": ["Route planning", "forklift licence", "inventory control"],
+    "work_history": [
+      { "company": "Kestrel Logistics", "title": "Warehouse supervisor", "start": "2020-06", "end": "present" }
+    ],
+    "education": [
+      { "institution": "Manchester College", "qualification": "Diploma in Logistics", "end": "2019" }
+    ]
+  }
+}

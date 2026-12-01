@@ -1,0 +1,18 @@
+Harbor Lane Supplies Ltd
+VAT Reg No: GB 123 4567 89
+RESENT COPY of the invoice dated 12 March 2026
+
+Invoice number: HLS-2026-0412
+Invoice date: 2026-03-12
+Due date: 2026-04-11
+Currency: EUR
+Bill to: Bluebird Print Works
+
+Description              Qty    Unit price    Amount
+Printer paper A4          10          4.50     45.00
+Toner cartridge            2         38.00     76.00
+Delivery                   1          9.90      9.90
+
+Subtotal: 130.90
+VAT 20%: 26.18
+Total due: 157.08

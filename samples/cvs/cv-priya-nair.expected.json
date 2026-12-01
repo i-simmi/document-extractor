@@ -1,0 +1,18 @@
+{
+  "type": "cv",
+  "fields": {
+    "name": "Priya Nair",
+    "email": "priya.nair@example.com",
+    "phone": "+44 7700 900123",
+    "location": "Leeds, UK",
+    "summary": "Analyst with six years of experience turning sales data into weekly decisions for retail teams.",
+    "skills": ["SQL", "Python", "Excel", "Power BI", "stakeholder reporting"],
+    "work_history": [
+      { "company": "Harbor Lane Supplies", "title": "Data analyst", "start": "2021-03", "end": "present" },
+      { "company": "Greenway Hardware", "title": "Junior analyst", "start": "2019-01", "end": "2021-02" }
+    ],
+    "education": [
+      { "institution": "University of Leeds", "qualification": "BSc Economics", "end": "2018" }
+    ]
+  }
+}

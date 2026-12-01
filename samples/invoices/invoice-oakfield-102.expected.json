@@ -1,0 +1,17 @@
+{
+  "type": "invoice",
+  "fields": {
+    "supplier_name": "Oakfield Print Services Inc",
+    "supplier_tax_id": "93-1184726",
+    "invoice_number": "OPS-2026-17",
+    "invoice_date": "2026-04-10",
+    "due_date": "2026-05-10",
+    "currency": "USD",
+    "line_items": [
+      { "description": "Posters A2", "quantity": "250", "unit_price": "1.20", "amount": "300.00" }
+    ],
+    "subtotal": "300.00",
+    "tax": "0.00",
+    "total": "300.00"
+  }
+}

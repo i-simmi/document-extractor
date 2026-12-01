@@ -1,0 +1,14 @@
+{
+  "type": "receipt",
+  "fields": {
+    "merchant": "Ferry Street Coffee Co",
+    "date": "2026-02-14",
+    "currency": "GBP",
+    "items": [
+      { "description": "Flat white", "quantity": "2", "unit_price": "3.20", "amount": "6.40" },
+      { "description": "Croissant", "quantity": "1", "unit_price": "2.75", "amount": "2.75" }
+    ],
+    "total": "9.15",
+    "payment_method": "VISA ending 4411"
+  }
+}

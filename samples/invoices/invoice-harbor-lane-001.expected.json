@@ -1,0 +1,19 @@
+{
+  "type": "invoice",
+  "fields": {
+    "supplier_name": "Harbor Lane Supplies Ltd",
+    "supplier_tax_id": "GB 123 4567 89",
+    "invoice_number": "HLS-2026-0412",
+    "invoice_date": "2026-03-12",
+    "due_date": "2026-04-11",
+    "currency": "EUR",
+    "line_items": [
+      { "description": "Printer paper A4", "quantity": "10", "unit_price": "4.50", "amount": "45.00" },
+      { "description": "Toner cartridge", "quantity": "2", "unit_price": "38.00", "amount": "76.00" },
+      { "description": "Delivery", "quantity": "1", "unit_price": "9.90", "amount": "9.90" }
+    ],
+    "subtotal": "130.90",
+    "tax": "26.18",
+    "total": "157.08"
+  }
+}

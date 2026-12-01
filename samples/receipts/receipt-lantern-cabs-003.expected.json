@@ -1,0 +1,14 @@
+{
+  "type": "receipt",
+  "fields": {
+    "merchant": "Lantern Cabs Ltd",
+    "date": "2026-02-16",
+    "currency": "EUR",
+    "items": [
+      { "description": "Fare", "quantity": "1", "unit_price": "13.20", "amount": "13.20" },
+      { "description": "Booking fee", "quantity": "1", "unit_price": "1.00", "amount": "1.00" }
+    ],
+    "total": "14.20",
+    "payment_method": "Contactless, Mastercard ending 0093"
+  }
+}

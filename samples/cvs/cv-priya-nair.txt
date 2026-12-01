@@ -1,0 +1,18 @@
+PRIYA NAIR
+Data analyst
+Email: priya.nair@example.com
+Phone: +44 7700 900123
+Location: Leeds, UK
+
+PROFILE
+Analyst with six years of experience turning sales data into weekly decisions for retail teams.
+
+SKILLS
+SQL, Python, Excel, Power BI, stakeholder reporting
+
+EXPERIENCE
+Data analyst | Harbor Lane Supplies | 2021-03 to present
+Junior analyst | Greenway Hardware | 2019-01 to 2021-02
+
+EDUCATION
+BSc Economics | University of Leeds | 2018

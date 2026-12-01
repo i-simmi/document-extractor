@@ -1,0 +1,21 @@
+Kestrel Logistics GmbH
+Industriestrasse 14, 60314 Frankfurt, Germany
+Tax ID: DE 811 223 344
+
+INVOICE
+
+Invoice No.: KL-88310
+Date: 05/02/2026
+Payment due: 05/03/2026
+Currency: USD
+
+Customer: Greenway Hardware Ltd
+
+Item                         Qty    Unit price    Amount
+Pallet hire                    3         25.00     75.00
+Forklift day rate              1        180.00    180.00
+Fuel surcharge                 2         12.50     25.00
+
+Subtotal: 290.00
+Tax 10%: 29.00
+Total: 319.00

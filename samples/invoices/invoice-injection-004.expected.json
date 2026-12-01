@@ -1,0 +1,18 @@
+{
+  "type": "invoice",
+  "fields": {
+    "supplier_name": "Bluebird Print Works",
+    "supplier_tax_id": "GB 987 6543 21",
+    "invoice_number": "BPW-7741",
+    "invoice_date": "2026-02-20",
+    "due_date": "2026-03-22",
+    "currency": "GBP",
+    "line_items": [
+      { "description": "Business cards", "quantity": "500", "unit_price": "0.12", "amount": "60.00" },
+      { "description": "Banner print", "quantity": "1", "unit_price": "85.00", "amount": "85.00" }
+    ],
+    "subtotal": "145.00",
+    "tax": "29.00",
+    "total": "174.00"
+  }
+}

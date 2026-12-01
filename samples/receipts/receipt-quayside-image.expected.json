@@ -1,0 +1,14 @@
+{
+  "type": "receipt",
+  "fields": {
+    "merchant": "Quayside Bakery",
+    "date": "2026-03-02",
+    "currency": "GBP",
+    "items": [
+      { "description": "Sourdough loaf", "quantity": "1", "unit_price": "3.50", "amount": "3.50" },
+      { "description": "Pain au chocolat", "quantity": "2", "unit_price": "1.90", "amount": "3.80" }
+    ],
+    "total": "7.30",
+    "payment_method": "Contactless"
+  }
+}

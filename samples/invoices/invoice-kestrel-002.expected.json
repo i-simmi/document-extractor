@@ -1,0 +1,19 @@
+{
+  "type": "invoice",
+  "fields": {
+    "supplier_name": "Kestrel Logistics GmbH",
+    "supplier_tax_id": "DE 811 223 344",
+    "invoice_number": "KL-88310",
+    "invoice_date": "2026-02-05",
+    "due_date": "2026-03-05",
+    "currency": "USD",
+    "line_items": [
+      { "description": "Pallet hire", "quantity": "3", "unit_price": "25.00", "amount": "75.00" },
+      { "description": "Forklift day rate", "quantity": "1", "unit_price": "180.00", "amount": "180.00" },
+      { "description": "Fuel surcharge", "quantity": "2", "unit_price": "12.50", "amount": "25.00" }
+    ],
+    "subtotal": "290.00",
+    "tax": "29.00",
+    "total": "319.00"
+  }
+}

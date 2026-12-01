@@ -1,0 +1,14 @@
+{
+  "type": "receipt",
+  "fields": {
+    "merchant": "Greenway Hardware",
+    "date": "2026-02-13",
+    "currency": "GBP",
+    "items": [
+      { "description": "Wood screws (box)", "quantity": "1", "unit_price": "4.99", "amount": "4.99" },
+      { "description": "Paint roller 9in", "quantity": "1", "unit_price": "6.50", "amount": "6.50" }
+    ],
+    "total": "11.49",
+    "payment_method": "CASH"
+  }
+}

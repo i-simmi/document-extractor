@@ -1,0 +1,18 @@
+{
+  "type": "invoice",
+  "fields": {
+    "supplier_name": "Crescent Office Systems Ltd",
+    "supplier_tax_id": "GB 555 0142 90",
+    "invoice_number": "COS-5520",
+    "invoice_date": "2026-04-02",
+    "due_date": "2026-05-02",
+    "currency": "GBP",
+    "line_items": [
+      { "description": "Desk chair (ergonomic)", "quantity": "2", "unit_price": "189.00", "amount": "378.00" },
+      { "description": "Monitor arm", "quantity": "4", "unit_price": "24.50", "amount": "98.00" }
+    ],
+    "subtotal": "476.00",
+    "tax": "95.20",
+    "total": "571.20"
+  }
+}
