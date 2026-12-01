@@ -1,6 +1,11 @@
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { ClaudeExtractor, OfflineExtractor, type ExtractionProvider, type MessagesApi } from "@doc-extractor/extract";
+import {
+  ClaudeExtractor,
+  OfflineExtractor,
+  type ExtractionProvider,
+  type MessagesApi,
+} from "@doc-extractor/extract";
 import type { Logger } from "pino";
 import type { Config } from "./config.ts";
 import { openDatabase } from "./db/database.ts";
@@ -29,7 +34,11 @@ export interface Runtime {
 }
 
 /** Wires the real dependencies together. Only this file knows the concrete classes. */
-export function createRuntime(config: Config, logger: Logger, overrides: RuntimeOverrides = {}): Runtime {
+export function createRuntime(
+  config: Config,
+  logger: Logger,
+  overrides: RuntimeOverrides = {},
+): Runtime {
   const db = openDatabase(overrides.dbPath ?? join(config.DATA_DIR, "documents.db"));
   const repo = new DocumentRepository(db);
   const files = new FileStore(join(config.DATA_DIR, "uploads"));
@@ -51,7 +60,12 @@ export function createRuntime(config: Config, logger: Logger, overrides: Runtime
       concurrency: config.QUEUE_CONCURRENCY,
       onFailure: (id, error) => {
         logger.error({ err: error, documentId: id }, "extraction job crashed");
-        repo.fail(id, "internal_error", "Extraction stopped unexpectedly. Retry it, or check the server log.", now().toISOString());
+        repo.fail(
+          id,
+          "internal_error",
+          "Extraction stopped unexpectedly. Retry it, or check the server log.",
+          now().toISOString(),
+        );
       },
     },
   );
@@ -81,9 +95,14 @@ export function createRuntime(config: Config, logger: Logger, overrides: Runtime
 
 function defaultProvider(config: Config): ExtractionProvider {
   if (config.ANTHROPIC_API_KEY) {
-    const client = new Anthropic({ apiKey: config.ANTHROPIC_API_KEY, timeout: config.ANTHROPIC_TIMEOUT_MS, maxRetries: 2 });
+    const client = new Anthropic({
+      apiKey: config.ANTHROPIC_API_KEY,
+      timeout: config.ANTHROPIC_TIMEOUT_MS,
+      maxRetries: 2,
+    });
     const api: MessagesApi = {
-      parse: (body) => client.messages.parse(body as unknown as Anthropic.MessageCreateParamsNonStreaming),
+      parse: (body) =>
+        client.messages.parse(body as unknown as Anthropic.MessageCreateParamsNonStreaming),
     };
     return new ClaudeExtractor(api, config.ANTHROPIC_MODEL);
   }

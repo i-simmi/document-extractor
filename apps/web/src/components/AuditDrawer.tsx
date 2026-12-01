@@ -30,7 +30,8 @@ export function AuditDrawer({ documentId, onClose }: AuditDrawerProps) {
         if (!cancelled) setRows(items);
       })
       .catch((caught: unknown) => {
-        if (!cancelled) setError(caught instanceof Error ? caught.message : "The history could not be loaded.");
+        if (!cancelled)
+          setError(caught instanceof Error ? caught.message : "The history could not be loaded.");
       });
     return () => {
       cancelled = true;
@@ -58,7 +59,8 @@ export function AuditDrawer({ documentId, onClose }: AuditDrawerProps) {
       <ol className="audit-list">
         {rows?.map((row) => (
           <li key={row.id}>
-            <time dateTime={row.at}>{new Date(row.at).toLocaleString()}</time> <strong>{describe(row)}</strong>
+            <time dateTime={row.at}>{new Date(row.at).toLocaleString()}</time>{" "}
+            <strong>{describe(row)}</strong>
             {row.action === "corrected" ? (
               <dl className="audit-change">
                 <dt>Before</dt>

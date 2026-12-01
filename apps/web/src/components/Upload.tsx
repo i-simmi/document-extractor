@@ -67,7 +67,11 @@ export function Upload({ onUploaded }: UploadProps) {
       </div>
       <div className="field-inline">
         <label htmlFor="upload-type">Document type</label>
-        <select id="upload-type" value={type} onChange={(event) => setType(event.target.value as DocumentType | "auto")}>
+        <select
+          id="upload-type"
+          value={type}
+          onChange={(event) => setType(event.target.value as DocumentType | "auto")}
+        >
           <option value="auto">Detect automatically</option>
           <option value="invoice">Invoice</option>
           <option value="receipt">Receipt</option>
@@ -75,7 +79,11 @@ export function Upload({ onUploaded }: UploadProps) {
         </select>
       </div>
       {busy ? <p role="status">Uploading…</p> : null}
-      {error ? <p role="alert" className="error">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      ) : null}
       {results.length > 0 ? (
         <ul className="upload-results" aria-label="Upload results">
           {results.map((result, index) => (

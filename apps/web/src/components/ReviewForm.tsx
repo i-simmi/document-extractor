@@ -1,5 +1,11 @@
 import { useState, type KeyboardEvent } from "react";
-import { type ColumnSpec, type DocumentType, type FieldSpec, fieldSpecs, requiredForExport } from "@doc-extractor/schemas";
+import {
+  type ColumnSpec,
+  type DocumentType,
+  type FieldSpec,
+  fieldSpecs,
+  requiredForExport,
+} from "@doc-extractor/schemas";
 import type { Warning } from "../types.ts";
 
 type Row = Record<string, string>;
@@ -125,7 +131,11 @@ export function ReviewForm({
         </button>
         {warnings.length > 0 ? (
           <label className="acknowledge">
-            <input type="checkbox" checked={acknowledged} onChange={(event) => onAcknowledge(event.target.checked)} />
+            <input
+              type="checkbox"
+              checked={acknowledged}
+              onChange={(event) => onAcknowledge(event.target.checked)}
+            />
             I have checked the {warnings.length} {warnings.length === 1 ? "warning" : "warnings"}
           </label>
         ) : null}
@@ -154,7 +164,16 @@ interface ScalarInputProps {
   onBlur: () => void;
 }
 
-function ScalarInput({ id, spec, value, describedBy, invalid, onChange, onFocus, onBlur }: ScalarInputProps) {
+function ScalarInput({
+  id,
+  spec,
+  value,
+  describedBy,
+  invalid,
+  onChange,
+  onFocus,
+  onBlur,
+}: ScalarInputProps) {
   const shared = {
     id,
     value,
@@ -165,8 +184,15 @@ function ScalarInput({ id, spec, value, describedBy, invalid, onChange, onFocus,
     "aria-invalid": invalid || undefined,
   };
   if (spec.kind === "multiline") return <textarea rows={4} {...shared} />;
-  if (spec.kind === "list") return <input type="text" placeholder="Separate with commas" {...shared} />;
-  return <input type={inputType(spec.kind)} inputMode={spec.kind === "money" ? "decimal" : undefined} {...shared} />;
+  if (spec.kind === "list")
+    return <input type="text" placeholder="Separate with commas" {...shared} />;
+  return (
+    <input
+      type={inputType(spec.kind)}
+      inputMode={spec.kind === "money" ? "decimal" : undefined}
+      {...shared}
+    />
+  );
 }
 
 interface RowsEditorProps {
@@ -202,7 +228,9 @@ function RowsEditor({ spec, rows, warnings, onChange, onFocus, onBlur }: RowsEdi
             <tr key={rowIndex}>
               {columns.map((column) => {
                 const id = `field-${spec.key}-${rowIndex}-${column.key}`;
-                const cellWarnings = warnings.filter((warning) => warning.field === `${spec.key}[${rowIndex}].${column.key}`);
+                const cellWarnings = warnings.filter(
+                  (warning) => warning.field === `${spec.key}[${rowIndex}].${column.key}`,
+                );
                 return (
                   <td key={column.key}>
                     <input
@@ -215,7 +243,9 @@ function RowsEditor({ spec, rows, warnings, onChange, onFocus, onBlur }: RowsEdi
                       onBlur={onBlur}
                       aria-invalid={cellWarnings.length > 0 || undefined}
                       aria-describedby={cellWarnings.length > 0 ? `${id}-warning` : undefined}
-                      onChange={(event) => onChange(replaceCell(rows, rowIndex, column, event.target.value))}
+                      onChange={(event) =>
+                        onChange(replaceCell(rows, rowIndex, column, event.target.value))
+                      }
                     />
                     {cellWarnings.map((warning, index) => (
                       <span key={index} id={`${id}-warning`} className="warning">
@@ -226,7 +256,10 @@ function RowsEditor({ spec, rows, warnings, onChange, onFocus, onBlur }: RowsEdi
                 );
               })}
               <td>
-                <button type="button" onClick={() => onChange(rows.filter((_, index) => index !== rowIndex))}>
+                <button
+                  type="button"
+                  onClick={() => onChange(rows.filter((_, index) => index !== rowIndex))}
+                >
                   Remove row
                 </button>
               </td>
@@ -269,7 +302,9 @@ function toDraft(specs: FieldSpec[], fields: Record<string, unknown>): Draft {
     const value = fields[spec.key];
     if (spec.kind === "rows") {
       draft[spec.key] = ((value as Record<string, unknown>[] | null) ?? []).map((row) =>
-        Object.fromEntries((spec.columns ?? []).map((column) => [column.key, asText(row[column.key])])),
+        Object.fromEntries(
+          (spec.columns ?? []).map((column) => [column.key, asText(row[column.key])]),
+        ),
       );
     } else if (spec.kind === "list") {
       draft[spec.key] = ((value as string[] | null) ?? []).join(", ");
@@ -284,7 +319,9 @@ function toDraft(specs: FieldSpec[], fields: Record<string, unknown>): Draft {
 function toStored(spec: FieldSpec, value: string | Row[] | undefined): unknown {
   if (spec.kind === "rows") {
     return ((value as Row[] | undefined) ?? []).map((row) =>
-      Object.fromEntries((spec.columns ?? []).map((column) => [column.key, blankToNull(row[column.key])])),
+      Object.fromEntries(
+        (spec.columns ?? []).map((column) => [column.key, blankToNull(row[column.key])]),
+      ),
     );
   }
   if (spec.kind === "list") {
@@ -297,11 +334,16 @@ function toStored(spec: FieldSpec, value: string | Row[] | undefined): unknown {
 }
 
 /** Only the fields whose stored value changed, so the server receives exactly the corrections. */
-function diff(specs: FieldSpec[], fields: Record<string, unknown>, draft: Draft): Record<string, unknown> {
+function diff(
+  specs: FieldSpec[],
+  fields: Record<string, unknown>,
+  draft: Draft,
+): Record<string, unknown> {
   const changes: Record<string, unknown> = {};
   for (const spec of specs) {
     const next = toStored(spec, draft[spec.key]);
-    if (JSON.stringify(next) !== JSON.stringify(original(spec, fields[spec.key]))) changes[spec.key] = next;
+    if (JSON.stringify(next) !== JSON.stringify(original(spec, fields[spec.key])))
+      changes[spec.key] = next;
   }
   return changes;
 }
@@ -311,7 +353,9 @@ function original(spec: FieldSpec, value: unknown): unknown {
   if (spec.kind === "list") return (value as string[] | null) ?? [];
   if (spec.kind === "rows") {
     return ((value as Record<string, unknown>[] | null) ?? []).map((row) =>
-      Object.fromEntries((spec.columns ?? []).map((column) => [column.key, asNullable(row[column.key])])),
+      Object.fromEntries(
+        (spec.columns ?? []).map((column) => [column.key, asNullable(row[column.key])]),
+      ),
     );
   }
   return asNullable(value);

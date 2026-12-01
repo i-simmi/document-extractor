@@ -37,7 +37,10 @@ export function ReviewPage({ id, onNavigate }: ReviewPageProps) {
   }, [id, version]);
 
   /** Saves the changes, then approves when the record allows it; returns the saved document. */
-  async function saveThenApprove(changes: Record<string, unknown>, approve: boolean): Promise<DocumentView | null> {
+  async function saveThenApprove(
+    changes: Record<string, unknown>,
+    approve: boolean,
+  ): Promise<DocumentView | null> {
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -72,26 +75,49 @@ export function ReviewPage({ id, onNavigate }: ReviewPageProps) {
   if (error && !doc) {
     return (
       <div className="page">
-        <p role="alert" className="error">{error}</p>
-        <button type="button" onClick={() => onNavigate("/")}>Back to the list</button>
+        <p role="alert" className="error">
+          {error}
+        </p>
+        <button type="button" onClick={() => onNavigate("/")}>
+          Back to the list
+        </button>
       </div>
     );
   }
-  if (!doc) return <p role="status" className="page">Loading…</p>;
+  if (!doc)
+    return (
+      <p role="status" className="page">
+        Loading…
+      </p>
+    );
 
-  const canReview = doc.documentType !== null && (doc.status === "needs_review" || doc.status === "ready" || doc.status === "approved");
+  const canReview =
+    doc.documentType !== null &&
+    (doc.status === "needs_review" || doc.status === "ready" || doc.status === "approved");
 
   return (
     <div className="page review">
       <header className="review-header">
-        <button type="button" onClick={() => onNavigate("/")}>Back to the list</button>
+        <button type="button" onClick={() => onNavigate("/")}>
+          Back to the list
+        </button>
         <h1>{doc.fileName}</h1>
         <StatusChip status={doc.status} />
-        <button type="button" onClick={() => setHistoryOpen(true)}>History</button>
+        <button type="button" onClick={() => setHistoryOpen(true)}>
+          History
+        </button>
       </header>
 
-      {notice ? <p role="status" className="notice">{notice}</p> : null}
-      {error ? <p role="alert" className="error">{error}</p> : null}
+      {notice ? (
+        <p role="status" className="notice">
+          {notice}
+        </p>
+      ) : null}
+      {error ? (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      ) : null}
 
       {doc.status === "failed" ? (
         <section className="panel" aria-label="Extraction failed">
@@ -123,7 +149,8 @@ export function ReviewPage({ id, onNavigate }: ReviewPageProps) {
             <>
               {doc.warnings.length > 0 ? (
                 <p className="warning-summary" role="status">
-                  {doc.warnings.length} {doc.warnings.length === 1 ? "warning" : "warnings"} to check before approving.
+                  {doc.warnings.length} {doc.warnings.length === 1 ? "warning" : "warnings"} to
+                  check before approving.
                 </p>
               ) : null}
               <ReviewForm

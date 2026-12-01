@@ -12,7 +12,11 @@ export type IntakeResult =
  * Stores each uploaded file and queues its extraction. A file is rejected on its own, so one bad
  * file in a batch does not stop the others. Identical bytes are not stored or extracted twice.
  */
-export async function intakeFiles(services: Services, files: File[], requested: RequestedType): Promise<IntakeResult[]> {
+export async function intakeFiles(
+  services: Services,
+  files: File[],
+  requested: RequestedType,
+): Promise<IntakeResult[]> {
   const results: IntakeResult[] = [];
   for (const file of files) {
     results.push(await intakeOne(services, file, requested));
@@ -20,16 +24,25 @@ export async function intakeFiles(services: Services, files: File[], requested: 
   return results;
 }
 
-async function intakeOne(services: Services, file: File, requested: RequestedType): Promise<IntakeResult> {
+async function intakeOne(
+  services: Services,
+  file: File,
+  requested: RequestedType,
+): Promise<IntakeResult> {
   const { config, repo, files, queue, now } = services;
   const limit = config.MAX_UPLOAD_MB * 1024 * 1024;
   if (file.size === 0) return rejected(file, "empty", "The file is empty.");
-  if (file.size > limit) return rejected(file, "too_large", `Files must be ${config.MAX_UPLOAD_MB} MB or smaller.`);
+  if (file.size > limit)
+    return rejected(file, "too_large", `Files must be ${config.MAX_UPLOAD_MB} MB or smaller.`);
 
   const bytes = Buffer.from(await file.arrayBuffer());
   const detected = detectFile(bytes, file.name);
   if (!detected) {
-    return rejected(file, "unsupported_type", "Only PDF, PNG, JPEG and plain .txt files are accepted.");
+    return rejected(
+      file,
+      "unsupported_type",
+      "Only PDF, PNG, JPEG and plain .txt files are accepted.",
+    );
   }
 
   const sha256 = createHash("sha256").update(bytes).digest("hex");
@@ -52,7 +65,17 @@ async function intakeOne(services: Services, file: File, requested: RequestedTyp
     requestedType: requested,
     now: timestamp,
   });
-  repo.addAudit([{ documentId: id, at: timestamp, actor: "reviewer", action: "uploaded", field: null, before: null, after: { fileName: file.name } }]);
+  repo.addAudit([
+    {
+      documentId: id,
+      at: timestamp,
+      actor: "reviewer",
+      action: "uploaded",
+      field: null,
+      before: null,
+      after: { fileName: file.name },
+    },
+  ]);
   queue.enqueue(id);
   return { fileName: file.name, status: "queued", id };
 }

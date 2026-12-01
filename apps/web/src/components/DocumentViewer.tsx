@@ -30,14 +30,24 @@ export function DocumentViewer({ fileUrl, mediaType, fileName }: DocumentViewerP
 
   let content;
   if (mediaType === "application/pdf") {
-    content = <iframe className="viewer-frame" src={fileUrl} title={`Original document: ${fileName}`} />;
+    content = (
+      <iframe className="viewer-frame" src={fileUrl} title={`Original document: ${fileName}`} />
+    );
   } else if (mediaType.startsWith("image/")) {
     content = <img className="viewer-image" src={fileUrl} alt={`Original document: ${fileName}`} />;
   } else if (loadError) {
     content = <p role="alert">The original text could not be loaded.</p>;
   } else {
-    content = <pre className="viewer-text" aria-label={`Original text: ${fileName}`}>{text ?? "Loading…"}</pre>;
+    content = (
+      <pre className="viewer-text" aria-label={`Original text: ${fileName}`}>
+        {text ?? "Loading…"}
+      </pre>
+    );
   }
 
-  return <section className="viewer" aria-label="Original document">{content}</section>;
+  return (
+    <section className="viewer" aria-label="Original document">
+      {content}
+    </section>
+  );
 }

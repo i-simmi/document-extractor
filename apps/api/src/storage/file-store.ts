@@ -8,9 +8,11 @@ export class FileStore {
   /** Writes the file unless one with this key exists. Returns the key. */
   async save(key: string, bytes: Uint8Array): Promise<string> {
     await mkdir(this.dir, { recursive: true });
-    await writeFile(join(this.dir, key), bytes, { flag: "wx" }).catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== "EEXIST") throw error;
-    });
+    await writeFile(join(this.dir, key), bytes, { flag: "wx" }).catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code !== "EEXIST") throw error;
+      },
+    );
     return key;
   }
 

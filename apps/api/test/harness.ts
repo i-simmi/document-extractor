@@ -2,7 +2,11 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ExtractionProvider, ExtractionRequest, ExtractionResult } from "@doc-extractor/extract";
+import type {
+  ExtractionProvider,
+  ExtractionRequest,
+  ExtractionResult,
+} from "@doc-extractor/extract";
 import pino from "pino";
 import { createRuntime, type Runtime } from "../src/composition.ts";
 import { loadConfig } from "../src/config.ts";
@@ -33,7 +37,12 @@ export interface HarnessOptions {
 /** Builds the real app around an in-memory database and a temporary upload folder. */
 export function createHarness(options: HarnessOptions = {}): Harness {
   const dataDir = mkdtempSync(join(tmpdir(), "doc-extractor-test-"));
-  const config = loadConfig({ DATA_DIR: dataDir, RETRY_BASE_DELAY_MS: "0", LOG_LEVEL: "silent", ...options.env });
+  const config = loadConfig({
+    DATA_DIR: dataDir,
+    RETRY_BASE_DELAY_MS: "0",
+    LOG_LEVEL: "silent",
+    ...options.env,
+  });
   const runtime = createRuntime(config, pino({ level: "silent" }), {
     dbPath: ":memory:",
     provider: options.provider,
@@ -52,7 +61,8 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     async upload(files, type) {
       const form = new FormData();
       for (const file of files) {
-        const bytes = typeof file.bytes === "string" ? new TextEncoder().encode(file.bytes) : file.bytes;
+        const bytes =
+          typeof file.bytes === "string" ? new TextEncoder().encode(file.bytes) : file.bytes;
         form.append("file", new File([Buffer.from(bytes)], file.name));
       }
       if (type) form.append("type", type);
@@ -82,7 +92,10 @@ export function sample(path: string): Uint8Array {
 }
 
 /** A provider that always returns the same extraction. Use it to test the pipeline without a model. */
-export function fixedProvider(name: "claude" | "offline", result: Omit<ExtractionResult, "provider" | "model">): ExtractionProvider {
+export function fixedProvider(
+  name: "claude" | "offline",
+  result: Omit<ExtractionResult, "provider" | "model">,
+): ExtractionProvider {
   return {
     name,
     model: "fixed-test-model",

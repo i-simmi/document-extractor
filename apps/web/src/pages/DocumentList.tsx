@@ -28,7 +28,8 @@ export function DocumentList({ onOpen }: { onOpen: (id: string) => void }) {
         }
       })
       .catch((caught: unknown) => {
-        if (!cancelled) setError(caught instanceof Error ? caught.message : "The list could not be loaded.");
+        if (!cancelled)
+          setError(caught instanceof Error ? caught.message : "The list could not be loaded.");
       });
     return () => {
       cancelled = true;
@@ -52,7 +53,13 @@ export function DocumentList({ onOpen }: { onOpen: (id: string) => void }) {
           <h2 id="documents-heading">Documents</h2>
           <div className="filters">
             <label htmlFor="filter-status">Status</label>
-            <select id="filter-status" value={filter.status ?? ""} onChange={(event) => setFilter({ ...filter, status: event.target.value as DocumentStatus | "" })}>
+            <select
+              id="filter-status"
+              value={filter.status ?? ""}
+              onChange={(event) =>
+                setFilter({ ...filter, status: event.target.value as DocumentStatus | "" })
+              }
+            >
               <option value="">All</option>
               <option value="needs_review">Needs review</option>
               <option value="ready">Ready</option>
@@ -61,7 +68,13 @@ export function DocumentList({ onOpen }: { onOpen: (id: string) => void }) {
               <option value="queued">Queued</option>
             </select>
             <label htmlFor="filter-type">Type</label>
-            <select id="filter-type" value={filter.type ?? ""} onChange={(event) => setFilter({ ...filter, type: event.target.value as DocumentType | "" })}>
+            <select
+              id="filter-type"
+              value={filter.type ?? ""}
+              onChange={(event) =>
+                setFilter({ ...filter, type: event.target.value as DocumentType | "" })
+              }
+            >
               <option value="">All</option>
               <option value="invoice">Invoice</option>
               <option value="receipt">Receipt</option>
@@ -70,7 +83,11 @@ export function DocumentList({ onOpen }: { onOpen: (id: string) => void }) {
           </div>
         </div>
 
-        {error ? <p role="alert" className="error">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        ) : null}
         {items === null && !error ? <p role="status">Loading…</p> : null}
         {items?.length === 0 ? <p>No documents match this filter yet.</p> : null}
         {items && items.length > 0 ? (
@@ -98,7 +115,9 @@ export function DocumentList({ onOpen }: { onOpen: (id: string) => void }) {
                   </td>
                   <td>{item.warningCount}</td>
                   <td>
-                    <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>
+                    <time dateTime={item.createdAt}>
+                      {new Date(item.createdAt).toLocaleString()}
+                    </time>
                   </td>
                 </tr>
               ))}

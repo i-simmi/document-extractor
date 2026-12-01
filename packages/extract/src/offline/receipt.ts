@@ -1,5 +1,13 @@
 import type { LineItem, ReceiptFields } from "@doc-extractor/schemas";
-import { currencyOf, evidenceOf, labelled, linesOf, parseDate, firstLine, type Found } from "./helpers.ts";
+import {
+  currencyOf,
+  evidenceOf,
+  labelled,
+  linesOf,
+  parseDate,
+  firstLine,
+  type Found,
+} from "./helpers.ts";
 import { supplierName } from "./invoice.ts";
 import type { ParsedDocument } from "./parsed.ts";
 
@@ -47,7 +55,8 @@ export function parseReceipt(text: string): ParsedDocument<ReceiptFields> {
 
 function receiptDate(text: string): Found<string | null> | undefined {
   const labelledDate = labelled(text, /^\s*date\s*:\s*(.+?)\s*$/i);
-  if (labelledDate) return { value: parseDate(labelledDate.value), evidence: labelledDate.evidence };
+  if (labelledDate)
+    return { value: parseDate(labelledDate.value), evidence: labelledDate.evidence };
   for (const line of linesOf(text)) {
     const parsed = parseDate(line);
     if (parsed) return { value: parsed, evidence: evidenceOf(line) };

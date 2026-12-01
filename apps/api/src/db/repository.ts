@@ -2,7 +2,8 @@ import type { DatabaseSync } from "node:sqlite";
 import type { AnyFields, DocumentType } from "@doc-extractor/schemas";
 import type { UsageInfo, Warning } from "@doc-extractor/extract";
 
-export type DocumentStatus = "queued" | "extracting" | "needs_review" | "ready" | "approved" | "failed";
+export type DocumentStatus =
+  "queued" | "extracting" | "needs_review" | "ready" | "approved" | "failed";
 export type RequestedType = DocumentType | "auto";
 
 /** A document row with its JSON columns parsed. */
@@ -85,7 +86,18 @@ export class DocumentRepository {
           requested_type, status, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?)`,
       )
-      .run(doc.id, doc.fileName, doc.mediaType, doc.kind, doc.sizeBytes, doc.sha256, doc.storageKey, doc.requestedType, doc.now, doc.now);
+      .run(
+        doc.id,
+        doc.fileName,
+        doc.mediaType,
+        doc.kind,
+        doc.sizeBytes,
+        doc.sha256,
+        doc.storageKey,
+        doc.requestedType,
+        doc.now,
+        doc.now,
+      );
   }
 
   get(id: string): DocumentRecord | undefined {
@@ -94,11 +106,18 @@ export class DocumentRepository {
   }
 
   findBySha256(sha256: string): DocumentRecord | undefined {
-    const row = this.db.prepare("SELECT * FROM documents WHERE sha256 = ? ORDER BY created_at LIMIT 1").get(sha256) as Row | undefined;
+    const row = this.db
+      .prepare("SELECT * FROM documents WHERE sha256 = ? ORDER BY created_at LIMIT 1")
+      .get(sha256) as Row | undefined;
     return row ? toRecord(row) : undefined;
   }
 
-  list(filter: { status?: DocumentStatus; documentType?: DocumentType; limit: number; offset: number }): DocumentRecord[] {
+  list(filter: {
+    status?: DocumentStatus;
+    documentType?: DocumentType;
+    limit: number;
+    offset: number;
+  }): DocumentRecord[] {
     const clauses: string[] = [];
     const params: (string | number)[] = [];
     if (filter.status) {
@@ -126,19 +145,25 @@ export class DocumentRepository {
 
   approvedOfType(type: DocumentType): DocumentRecord[] {
     const rows = this.db
-      .prepare("SELECT * FROM documents WHERE status = 'approved' AND document_type = ? ORDER BY approved_at, id")
+      .prepare(
+        "SELECT * FROM documents WHERE status = 'approved' AND document_type = ? ORDER BY approved_at, id",
+      )
       .all(type) as Row[];
     return rows.map(toRecord);
   }
 
   countByStatus(): Record<string, number> {
-    const rows = this.db.prepare("SELECT status, COUNT(*) AS n FROM documents GROUP BY status").all() as Row[];
+    const rows = this.db
+      .prepare("SELECT status, COUNT(*) AS n FROM documents GROUP BY status")
+      .all() as Row[];
     return Object.fromEntries(rows.map((row) => [String(row.status), Number(row.n)]));
   }
 
   countByType(): Record<string, number> {
     const rows = this.db
-      .prepare("SELECT COALESCE(document_type, 'unknown') AS t, COUNT(*) AS n FROM documents GROUP BY t")
+      .prepare(
+        "SELECT COALESCE(document_type, 'unknown') AS t, COUNT(*) AS n FROM documents GROUP BY t",
+      )
       .all() as Row[];
     return Object.fromEntries(rows.map((row) => [String(row.t), Number(row.n)]));
   }
@@ -146,20 +171,26 @@ export class DocumentRepository {
   /** Marks a document as being extracted and counts the attempt. */
   startAttempt(id: string, now: string): void {
     this.db
-      .prepare("UPDATE documents SET status = 'extracting', attempts = attempts + 1, error_code = NULL, error_message = NULL, updated_at = ? WHERE id = ?")
+      .prepare(
+        "UPDATE documents SET status = 'extracting', attempts = attempts + 1, error_code = NULL, error_message = NULL, updated_at = ? WHERE id = ?",
+      )
       .run(now, id);
   }
 
   /** Returns a failed attempt to the queue, keeping the error so the reviewer can see why. */
   requeue(id: string, code: string, message: string, now: string): void {
     this.db
-      .prepare("UPDATE documents SET status = 'queued', error_code = ?, error_message = ?, updated_at = ? WHERE id = ?")
+      .prepare(
+        "UPDATE documents SET status = 'queued', error_code = ?, error_message = ?, updated_at = ? WHERE id = ?",
+      )
       .run(code, message, now, id);
   }
 
   fail(id: string, code: string, message: string, now: string): void {
     this.db
-      .prepare("UPDATE documents SET status = 'failed', error_code = ?, error_message = ?, updated_at = ? WHERE id = ?")
+      .prepare(
+        "UPDATE documents SET status = 'failed', error_code = ?, error_message = ?, updated_at = ? WHERE id = ?",
+      )
       .run(code, message, now, id);
   }
 
@@ -188,29 +219,43 @@ export class DocumentRepository {
   }
 
   /** Saves reviewer corrections and the re-run checks. Clears approval because the record changed. */
-  saveCorrections(id: string, fields: AnyFields, warnings: Warning[], status: DocumentStatus, now: string): void {
+  saveCorrections(
+    id: string,
+    fields: AnyFields,
+    warnings: Warning[],
+    status: DocumentStatus,
+    now: string,
+  ): void {
     this.db
-      .prepare("UPDATE documents SET fields_json = ?, warnings_json = ?, status = ?, approved_at = NULL, updated_at = ? WHERE id = ?")
+      .prepare(
+        "UPDATE documents SET fields_json = ?, warnings_json = ?, status = ?, approved_at = NULL, updated_at = ? WHERE id = ?",
+      )
       .run(JSON.stringify(fields), JSON.stringify(warnings), status, now, id);
   }
 
   approve(id: string, now: string): void {
     this.db
-      .prepare("UPDATE documents SET status = 'approved', approved_at = ?, updated_at = ? WHERE id = ?")
+      .prepare(
+        "UPDATE documents SET status = 'approved', approved_at = ?, updated_at = ? WHERE id = ?",
+      )
       .run(now, now, id);
   }
 
   /** Puts a failed document back on the queue with a clean attempt count. */
   resetForRetry(id: string, now: string): void {
     this.db
-      .prepare("UPDATE documents SET status = 'queued', attempts = 0, error_code = NULL, error_message = NULL, updated_at = ? WHERE id = ?")
+      .prepare(
+        "UPDATE documents SET status = 'queued', attempts = 0, error_code = NULL, error_message = NULL, updated_at = ? WHERE id = ?",
+      )
       .run(now, id);
   }
 
   /** After a restart nothing is running, so anything left mid-flight goes back to the queue. */
   requeueInterrupted(now: string): string[] {
     const rows = this.db
-      .prepare("SELECT id FROM documents WHERE status IN ('queued', 'extracting') ORDER BY created_at")
+      .prepare(
+        "SELECT id FROM documents WHERE status IN ('queued', 'extracting') ORDER BY created_at",
+      )
       .all() as Row[];
     this.db
       .prepare("UPDATE documents SET status = 'queued', updated_at = ? WHERE status = 'extracting'")
@@ -243,7 +288,9 @@ export class DocumentRepository {
   }
 
   auditFor(id: string): AuditRow[] {
-    const rows = this.db.prepare("SELECT * FROM audit WHERE document_id = ? ORDER BY id").all(id) as Row[];
+    const rows = this.db
+      .prepare("SELECT * FROM audit WHERE document_id = ? ORDER BY id")
+      .all(id) as Row[];
     return rows.map((row) => ({
       id: Number(row.id),
       documentId: String(row.document_id),
@@ -266,12 +313,16 @@ export class DocumentRepository {
   spentOnDayUtc(day: Date): number {
     const start = new Date(day);
     start.setUTCHours(0, 0, 0, 0);
-    const row = this.db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS total FROM spend WHERE at >= ?").get(start.toISOString()) as Row;
+    const row = this.db
+      .prepare("SELECT COALESCE(SUM(cost_usd), 0) AS total FROM spend WHERE at >= ?")
+      .get(start.toISOString()) as Row;
     return Number(row.total);
   }
 
   spentTotal(): number {
-    const row = this.db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS total FROM spend").get() as Row;
+    const row = this.db
+      .prepare("SELECT COALESCE(SUM(cost_usd), 0) AS total FROM spend")
+      .get() as Row;
     return Number(row.total);
   }
 }

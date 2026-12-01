@@ -9,8 +9,18 @@ export interface Found<T> {
 const MAX_EVIDENCE = 120;
 
 const MONTHS: Record<string, number> = {
-  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
-  july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
 };
 
 export function linesOf(text: string): string[] {
@@ -23,7 +33,10 @@ export function evidenceOf(line: string): string {
 }
 
 // Patterns are anchored to line starts by the callers, so a label inside a sentence does not count (see the injection fixture).
-export function firstLine(text: string, pattern: RegExp): { match: RegExpMatchArray; line: string } | undefined {
+export function firstLine(
+  text: string,
+  pattern: RegExp,
+): { match: RegExpMatchArray; line: string } | undefined {
   for (const line of linesOf(text)) {
     const match = pattern.exec(line);
     if (match) return { match, line };

@@ -66,22 +66,38 @@ describe("validateRecord: invoices", () => {
   });
 
   it("allows one minor unit of rounding on the total, and no more", () => {
-    const within = cleanInvoice({ subtotal: "100.00", tax: "20.00", total: "120.01", line_items: [] });
+    const within = cleanInvoice({
+      subtotal: "100.00",
+      tax: "20.00",
+      total: "120.01",
+      line_items: [],
+    });
     expect(codesOf(within, "invoice")).toEqual([]);
-    const outside = cleanInvoice({ subtotal: "100.00", tax: "20.00", total: "120.02", line_items: [] });
+    const outside = cleanInvoice({
+      subtotal: "100.00",
+      tax: "20.00",
+      total: "120.02",
+      line_items: [],
+    });
     expect(codesOf(outside, "invoice")).toEqual(["total_mismatch"]);
   });
 
   it("flags a due date before the invoice date", () => {
-    expect(codesOf(cleanInvoice({ due_date: "2026-03-01" }), "invoice")).toEqual(["due_before_invoice"]);
+    expect(codesOf(cleanInvoice({ due_date: "2026-03-01" }), "invoice")).toEqual([
+      "due_before_invoice",
+    ]);
   });
 
   it("flags impossible dates, implausible years and unknown currency codes", () => {
-    expect(codesOf(cleanInvoice({ invoice_date: "2026-02-30" }), "invoice")).toContain("date_invalid");
-    expect(codesOf(cleanInvoice({ invoice_date: "1980-01-01" }), "invoice")).toContain("date_implausible");
-    expect(codesOf(cleanInvoice({ invoice_date: "2028-01-01", due_date: "2028-02-01" }), "invoice")).toContain(
+    expect(codesOf(cleanInvoice({ invoice_date: "2026-02-30" }), "invoice")).toContain(
+      "date_invalid",
+    );
+    expect(codesOf(cleanInvoice({ invoice_date: "1980-01-01" }), "invoice")).toContain(
       "date_implausible",
     );
+    expect(
+      codesOf(cleanInvoice({ invoice_date: "2028-01-01", due_date: "2028-02-01" }), "invoice"),
+    ).toContain("date_implausible");
     expect(codesOf(cleanInvoice({ currency: "EURO" }), "invoice")).toEqual(["currency_invalid"]);
   });
 
@@ -92,7 +108,10 @@ describe("validateRecord: invoices", () => {
 
   it("reports a missing required field and blocks the record", () => {
     const result = validateRecord("invoice", cleanInvoice({ total: null }), { now: NOW });
-    expect(result.warnings.map((w) => [w.code, w.field])).toContainEqual(["required_missing", "total"]);
+    expect(result.warnings.map((w) => [w.code, w.field])).toContainEqual([
+      "required_missing",
+      "total",
+    ]);
     expect(result.status).toBe("needs_review");
   });
 });
@@ -135,7 +154,10 @@ describe("duplicate detection", () => {
   it("normalises supplier and invoice number so punctuation and case do not hide a duplicate", () => {
     expect(normalizeIdentity("HLS-2026/0412")).toBe("hls20260412");
     const a = cleanInvoice({ invoice_number: "HLS-2026-0412" });
-    const b = cleanInvoice({ invoice_number: "hls 2026 0412", supplier_name: "HARBOR LANE SUPPLIES LTD" });
+    const b = cleanInvoice({
+      invoice_number: "hls 2026 0412",
+      supplier_name: "HARBOR LANE SUPPLIES LTD",
+    });
     expect(identityKey("invoice", a)).toBe(identityKey("invoice", b));
   });
 
@@ -156,6 +178,15 @@ describe("duplicate detection", () => {
   });
 
   it("only applies to invoices", () => {
-    expect(identityKey("receipt", { merchant: "A", date: null, currency: null, items: [], total: null, payment_method: null })).toBeUndefined();
+    expect(
+      identityKey("receipt", {
+        merchant: "A",
+        date: null,
+        currency: null,
+        items: [],
+        total: null,
+        payment_method: null,
+      }),
+    ).toBeUndefined();
   });
 });

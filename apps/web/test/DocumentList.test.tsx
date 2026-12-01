@@ -27,7 +27,10 @@ function stubFetch(handler: (url: string, init?: RequestInit) => Response) {
 }
 
 function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
 }
 
 afterEach(() => {
@@ -39,7 +42,9 @@ describe("DocumentList", () => {
     stubFetch(() => json({ items: [summary] }));
     render(<DocumentList onOpen={vi.fn()} />);
     expect(await screen.findByRole("button", { name: "kestrel.txt" })).toBeInTheDocument();
-    expect(screen.getByText("Needs review", { selector: "span.chip" })).toHaveClass("chip-needs_review");
+    expect(screen.getByText("Needs review", { selector: "span.chip" })).toHaveClass(
+      "chip-needs_review",
+    );
     expect(screen.getByRole("cell", { name: "1" })).toBeInTheDocument();
   });
 
@@ -72,7 +77,9 @@ describe("DocumentList", () => {
   });
 
   it("shows the server's message when the list cannot be loaded", async () => {
-    stubFetch(() => json({ error: { code: "internal_error", message: "Something went wrong." } }, 500));
+    stubFetch(() =>
+      json({ error: { code: "internal_error", message: "Something went wrong." } }, 500),
+    );
     render(<DocumentList onOpen={vi.fn()} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong.");
   });

@@ -32,15 +32,21 @@ export function App() {
   return (
     <>
       <header className="app-header">
-        <a href="/" className="brand" onClick={(event) => {
-          event.preventDefault();
-          navigate("/");
-        }}>
+        <a
+          href="/"
+          className="brand"
+          onClick={(event) => {
+            event.preventDefault();
+            navigate("/");
+          }}
+        >
           Document Extractor
         </a>
         {provider ? (
           <p className="provider">
-            {provider === "claude" ? "Extracting with Claude" : "Offline rules: a stand-in, not a model"}
+            {provider === "claude"
+              ? "Extracting with Claude"
+              : "Offline rules: a stand-in, not a model"}
           </p>
         ) : null}
       </header>

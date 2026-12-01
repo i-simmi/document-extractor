@@ -8,21 +8,31 @@ export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
 const text = (description: string) => z.string().nullable().describe(description);
 const isoDate = (what: string) =>
-  z.string().nullable().describe(`${what} as an ISO date YYYY-MM-DD; null if the document does not show one`);
+  z
+    .string()
+    .nullable()
+    .describe(`${what} as an ISO date YYYY-MM-DD; null if the document does not show one`);
 const money = (what: string) =>
   z
     .string()
     .nullable()
-    .describe(`${what} as a plain decimal string with a dot, no thousands separator, e.g. "1234.50"; null if absent`);
+    .describe(
+      `${what} as a plain decimal string with a dot, no thousands separator, e.g. "1234.50"; null if absent`,
+    );
 const currency = z
   .string()
   .nullable()
-  .describe("ISO 4217 three-letter currency code such as USD, EUR or GBP; null if the document does not state one");
+  .describe(
+    "ISO 4217 three-letter currency code such as USD, EUR or GBP; null if the document does not state one",
+  );
 
 /** One line of an invoice or receipt. */
 const lineItem = z.object({
   description: text("What was bought, as written on the document"),
-  quantity: z.string().nullable().describe('Quantity as a decimal string, e.g. "2"; null if not stated'),
+  quantity: z
+    .string()
+    .nullable()
+    .describe('Quantity as a decimal string, e.g. "2"; null if not stated'),
   unit_price: money("Price of one unit"),
   amount: money("Total for this line"),
 });
@@ -50,7 +60,9 @@ export const invoiceFields = z.object({
   invoice_date: isoDate("Invoice issue date"),
   due_date: isoDate("Payment due date"),
   currency: currency,
-  line_items: z.array(lineItem).describe("Every billed line, in document order; empty array if none"),
+  line_items: z
+    .array(lineItem)
+    .describe("Every billed line, in document order; empty array if none"),
   subtotal: money("Total before tax"),
   tax: money("Total tax or VAT amount"),
   total: money("Total amount payable"),
@@ -73,8 +85,12 @@ export const cvFields = z.object({
   phone: text("Phone number as written"),
   location: text("Town or city, and country if given"),
   summary: text("The personal statement or profile paragraph, shortened to at most 300 characters"),
-  skills: z.array(z.string()).describe("Skills or technologies named in the document; empty array if none"),
-  work_history: z.array(workEntry).describe("Jobs, most recent first as written; empty array if none"),
+  skills: z
+    .array(z.string())
+    .describe("Skills or technologies named in the document; empty array if none"),
+  work_history: z
+    .array(workEntry)
+    .describe("Jobs, most recent first as written; empty array if none"),
   education: z.array(educationEntry).describe("Qualifications as written; empty array if none"),
 });
 
@@ -108,7 +124,9 @@ export function extractionSchema(type: DocumentType) {
       key,
       z
         .string()
-        .describe("The short exact words from the document this field came from (at most 120 characters); empty string if none"),
+        .describe(
+          "The short exact words from the document this field came from (at most 120 characters); empty string if none",
+        ),
     ]),
   );
   return z.object({
@@ -118,7 +136,8 @@ export function extractionSchema(type: DocumentType) {
 }
 
 /** The kind of input control a field needs in the review form. */
-export type FieldKind = "text" | "multiline" | "date" | "money" | "currency" | "email" | "phone" | "list" | "rows";
+export type FieldKind =
+  "text" | "multiline" | "date" | "money" | "currency" | "email" | "phone" | "list" | "rows";
 
 /** A column of a repeating row group (line items, work history). */
 export interface ColumnSpec {

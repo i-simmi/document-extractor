@@ -30,4 +30,6 @@ process.stdout.write("\n| Field | Correct |\n|---|---|\n");
 for (const [key, { correct, total }] of perField) {
   process.stdout.write(`| ${key} | ${correct}/${total} |\n`);
 }
-process.stdout.write(`\nOverall: ${totalCorrect}/${totalFields} fields (${cases.length} samples, offline rules)\n`);
+process.stdout.write(
+  `\nOverall: ${totalCorrect}/${totalFields} fields (${cases.length} samples, offline rules)\n`,
+);

@@ -17,16 +17,28 @@ export function parseCv(text: string): ParsedDocument<CvFields> {
   const work = section(text, /^(work experience|experience)$/i);
   const education = section(text, /^education$/i);
 
-  const skillNames = (skills?.value ?? []).flatMap((line) => line.split(",")).map((s) => s.trim()).filter(Boolean);
+  const skillNames = (skills?.value ?? [])
+    .flatMap((line) => line.split(","))
+    .map((s) => s.trim())
+    .filter(Boolean);
   const workHistory = (work?.value ?? []).flatMap((line): WorkEntry[] => {
     const match = WORK_LINE.exec(line);
     if (!match) return [];
-    return [{ title: match[1] ?? null, company: match[2] ?? null, start: match[3] ?? null, end: match[4] ?? null }];
+    return [
+      {
+        title: match[1] ?? null,
+        company: match[2] ?? null,
+        start: match[3] ?? null,
+        end: match[4] ?? null,
+      },
+    ];
   });
   const educationHistory = (education?.value ?? []).flatMap((line): EducationEntry[] => {
     const match = EDUCATION_LINE.exec(line);
     if (!match) return [];
-    return [{ qualification: match[1] ?? null, institution: match[2] ?? null, end: match[3] ?? null }];
+    return [
+      { qualification: match[1] ?? null, institution: match[2] ?? null, end: match[3] ?? null },
+    ];
   });
 
   const fields: CvFields = {
@@ -52,7 +64,10 @@ export function parseCv(text: string): ParsedDocument<CvFields> {
   return { fields, evidence };
 }
 
-function section(text: string, heading: RegExp): (Found<string[]> & { evidence: string }) | undefined {
+function section(
+  text: string,
+  heading: RegExp,
+): (Found<string[]> & { evidence: string }) | undefined {
   const body = sectionLines(text, heading);
   const first = body[0];
   return first === undefined ? undefined : { value: body, evidence: evidenceOf(first) };

@@ -50,7 +50,8 @@ export function createApp(services: Services, options: AppOptions = {}): Hono<Ap
     "/api/documents",
     bodyLimit({
       maxSize: config.MAX_UPLOAD_MB * MIB * config.MAX_FILES_PER_UPLOAD,
-      onError: (c) => c.json({ error: { code: "payload_too_large", message: "This upload is too large." } }, 413),
+      onError: (c) =>
+        c.json({ error: { code: "payload_too_large", message: "This upload is too large." } }, 413),
     }),
   );
 
@@ -77,7 +78,15 @@ export function createApp(services: Services, options: AppOptions = {}): Hono<Ap
       return c.json({ error: { code: "http_error", message: error.message } }, error.status);
     }
     c.get("logger").error({ err: error }, "unhandled error");
-    return c.json({ error: { code: "internal_error", message: "Something went wrong. The details are in the server log." } }, 500);
+    return c.json(
+      {
+        error: {
+          code: "internal_error",
+          message: "Something went wrong. The details are in the server log.",
+        },
+      },
+      500,
+    );
   });
 
   return app;

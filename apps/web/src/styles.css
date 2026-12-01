@@ -54,7 +54,12 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font:
+    15px/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
 }
 
 h1,
@@ -351,7 +356,10 @@ main {
   margin: 0;
   padding: 1rem;
   white-space: pre-wrap;
-  font: 14px/1.5 Consolas, Menlo, monospace;
+  font:
+    14px/1.5 Consolas,
+    Menlo,
+    monospace;
 }
 
 .review-form {

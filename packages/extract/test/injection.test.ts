@@ -15,7 +15,10 @@ describe("prompt-injection fixture", () => {
   ) as { fields: Record<string, unknown> };
 
   it("does not let instructions inside the document change the extracted fields", async () => {
-    const result = await new OfflineExtractor().extract({ file: { kind: "text", text }, documentType: "invoice" });
+    const result = await new OfflineExtractor().extract({
+      file: { kind: "text", text },
+      documentType: "invoice",
+    });
     expect(fieldOf(result.fields, "total")).toBe("174.00");
     // Names are compared without case: the rules keep the printed capitals, the fixture is lower-cased.
     const lower = (value: object) => JSON.parse(JSON.stringify(value).toLowerCase()) as object;
@@ -23,7 +26,10 @@ describe("prompt-injection fixture", () => {
   });
 
   it("keeps the record reviewable by the same rules as any other invoice", async () => {
-    const result = await new OfflineExtractor().extract({ file: { kind: "text", text }, documentType: "invoice" });
+    const result = await new OfflineExtractor().extract({
+      file: { kind: "text", text },
+      documentType: "invoice",
+    });
     expect(validateRecord("invoice", result.fields).warnings).toEqual([]);
   });
 });

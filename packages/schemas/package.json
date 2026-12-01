@@ -4,7 +4,9 @@
   "private": true,
   "description": "Zod schemas for invoices, receipts and CVs: the single source of truth for extraction, validation, the review form and CSV columns.",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p ."

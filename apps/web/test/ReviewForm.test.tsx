@@ -23,7 +23,11 @@ const fields = {
 const evidence = { subtotal: "Subtotal: 290.00", total: "Total: 319.00" };
 
 const warnings = [
-  { field: "subtotal", code: "line_items_mismatch", message: "The line items add up to 255.00, but the subtotal says 290.00." },
+  {
+    field: "subtotal",
+    code: "line_items_mismatch",
+    message: "The line items add up to 255.00, but the subtotal says 290.00.",
+  },
 ];
 
 /** A field by its label. Required fields carry a "(needed for export)" note after the name. */

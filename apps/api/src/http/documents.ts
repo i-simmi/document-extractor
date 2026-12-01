@@ -1,5 +1,11 @@
 import { validateRecord, duplicateWarnings, type Warning } from "@doc-extractor/extract";
-import { type AnyFields, DOCUMENT_TYPES, type DocumentType, documentFieldSchemas, fieldKeys } from "@doc-extractor/schemas";
+import {
+  type AnyFields,
+  DOCUMENT_TYPES,
+  type DocumentType,
+  documentFieldSchemas,
+  fieldKeys,
+} from "@doc-extractor/schemas";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { DocumentRecord, DocumentStatus, RequestedType } from "../db/repository.ts";
@@ -21,9 +27,14 @@ export function documentRoutes(services: Services): Hono<AppEnv> {
     assertSpendAvailable(services);
     const form = await c.req.formData();
     const uploaded = form.getAll("file").filter((value): value is File => value instanceof File);
-    if (uploaded.length === 0) throw new AppError(400, "no_files", 'Send one or more files in the "file" field.');
+    if (uploaded.length === 0)
+      throw new AppError(400, "no_files", 'Send one or more files in the "file" field.');
     if (uploaded.length > services.config.MAX_FILES_PER_UPLOAD) {
-      throw new AppError(413, "too_many_files", `Send at most ${services.config.MAX_FILES_PER_UPLOAD} files at once.`);
+      throw new AppError(
+        413,
+        "too_many_files",
+        `Send at most ${services.config.MAX_FILES_PER_UPLOAD} files at once.`,
+      );
     }
     const requested = parseRequestedType(form.get("type"));
     const results = await intakeFiles(services, uploaded, requested);
@@ -33,7 +44,11 @@ export function documentRoutes(services: Services): Hono<AppEnv> {
   app.get("/", (c) => {
     const query = parseBody(listQuery, c.req.query());
     const records = repo.list(query);
-    return c.json({ items: records.map(toDocumentSummary), limit: query.limit, offset: query.offset });
+    return c.json({
+      items: records.map(toDocumentSummary),
+      limit: query.limit,
+      offset: query.offset,
+    });
   });
 
   app.get("/:id", (c) => {
@@ -66,15 +81,24 @@ export function documentRoutes(services: Services): Hono<AppEnv> {
   app.post("/:id/approve", async (c) => {
     const doc = findOr404(services, c.req.param("id"));
     const body = parseBody(approveBody, await readOptionalJson(c.req.raw));
-    if (doc.status === "approved") throw new AppError(409, "already_approved", "This document is already approved.");
+    if (doc.status === "approved")
+      throw new AppError(409, "already_approved", "This document is already approved.");
     if (!doc.documentType || (doc.status !== "needs_review" && doc.status !== "ready")) {
       throw new AppError(409, "not_reviewable", "Only extracted documents can be approved.");
     }
     if (doc.warnings.some((warning) => warning.code === "required_missing")) {
-      throw new AppError(409, "missing_required", "A field needed for export is still empty. Fill it in before approving.");
+      throw new AppError(
+        409,
+        "missing_required",
+        "A field needed for export is still empty. Fill it in before approving.",
+      );
     }
     if (doc.warnings.length > 0 && !body.acknowledgeWarnings) {
-      throw new AppError(409, "warnings_open", "Resolve the warnings, or send acknowledgeWarnings: true to approve anyway.");
+      throw new AppError(
+        409,
+        "warnings_open",
+        "Resolve the warnings, or send acknowledgeWarnings: true to approve anyway.",
+      );
     }
 
     const timestamp = now().toISOString();
@@ -87,7 +111,10 @@ export function documentRoutes(services: Services): Hono<AppEnv> {
         action: "approved",
         field: null,
         before: { status: doc.status },
-        after: { status: "approved", acknowledgedWarnings: doc.warnings.map((warning) => warning.code) },
+        after: {
+          status: "approved",
+          acknowledgedWarnings: doc.warnings.map((warning) => warning.code),
+        },
       },
     ]);
     return c.json(toDocumentView(findOr404(services, doc.id)));
@@ -95,11 +122,22 @@ export function documentRoutes(services: Services): Hono<AppEnv> {
 
   app.post("/:id/retry", limited, (c) => {
     const doc = findOr404(services, c.req.param("id"));
-    if (doc.status !== "failed") throw new AppError(409, "not_failed", "Only failed documents can be retried.");
+    if (doc.status !== "failed")
+      throw new AppError(409, "not_failed", "Only failed documents can be retried.");
     assertSpendAvailable(services);
     const timestamp = now().toISOString();
     repo.resetForRetry(doc.id, timestamp);
-    repo.addAudit([{ documentId: doc.id, at: timestamp, actor: "reviewer", action: "retried", field: null, before: { status: "failed" }, after: { status: "queued" } }]);
+    repo.addAudit([
+      {
+        documentId: doc.id,
+        at: timestamp,
+        actor: "reviewer",
+        action: "retried",
+        field: null,
+        before: { status: "failed" },
+        after: { status: "queued" },
+      },
+    ]);
     queue.enqueue(doc.id);
     return c.json(toDocumentView(findOr404(services, doc.id)), 202);
   });
@@ -108,21 +146,33 @@ export function documentRoutes(services: Services): Hono<AppEnv> {
 }
 
 /** Applies reviewer changes, re-runs every check, and records one audit row per changed field. */
-function applyCorrections(services: Services, doc: DocumentRecord, changes: Partial<AnyFields>): DocumentRecord {
+function applyCorrections(
+  services: Services,
+  doc: DocumentRecord,
+  changes: Partial<AnyFields>,
+): DocumentRecord {
   const type = doc.documentType;
-  if (!type || !doc.fields) throw new AppError(409, "not_editable", "This document has no extracted fields to correct.");
+  if (!type || !doc.fields)
+    throw new AppError(409, "not_editable", "This document has no extracted fields to correct.");
 
   const unknownKeys = Object.keys(changes).filter((key) => !fieldKeys(type).includes(key));
-  if (unknownKeys.length > 0) throw new AppError(400, "invalid_fields", `Unknown fields: ${unknownKeys.join(", ")}.`);
+  if (unknownKeys.length > 0)
+    throw new AppError(400, "invalid_fields", `Unknown fields: ${unknownKeys.join(", ")}.`);
 
   const current = doc.fields as unknown as Record<string, unknown>;
-  const changed = Object.entries(changes).filter(([key, value]) => JSON.stringify(current[key]) !== JSON.stringify(value));
+  const changed = Object.entries(changes).filter(
+    ([key, value]) => JSON.stringify(current[key]) !== JSON.stringify(value),
+  );
   if (changed.length === 0) return doc;
 
   const merged = { ...doc.fields, ...changes };
   const checked = documentFieldSchemas[type].safeParse(merged);
   if (!checked.success) {
-    throw new AppError(400, "invalid_fields", checked.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; "));
+    throw new AppError(
+      400,
+      "invalid_fields",
+      checked.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; "),
+    );
   }
 
   const fields = checked.data as AnyFields;
@@ -143,7 +193,17 @@ function applyCorrections(services: Services, doc: DocumentRecord, changes: Part
       after: value ?? null,
     })),
     ...(wasApproved
-      ? [{ documentId: doc.id, at: timestamp, actor: "system", action: "approval_cleared", field: null, before: { status: "approved" }, after: { status } }]
+      ? [
+          {
+            documentId: doc.id,
+            at: timestamp,
+            actor: "system",
+            action: "approval_cleared",
+            field: null,
+            before: { status: "approved" },
+            after: { status },
+          },
+        ]
       : []),
   ]);
   return services.repo.get(doc.id) ?? doc;
@@ -167,12 +227,15 @@ function findOr404(services: Services, id: string): DocumentRecord {
 function parseRequestedType(value: unknown): RequestedType {
   if (value === null || value === undefined) return "auto";
   const parsed = z.enum(["auto", ...DOCUMENT_TYPES]).safeParse(value);
-  if (!parsed.success) throw new AppError(400, "invalid_type", 'type must be "auto", "invoice", "receipt" or "cv".');
+  if (!parsed.success)
+    throw new AppError(400, "invalid_type", 'type must be "auto", "invoice", "receipt" or "cv".');
   return parsed.data;
 }
 
 const listQuery = z.object({
-  status: z.enum(["queued", "extracting", "needs_review", "ready", "approved", "failed"]).optional(),
+  status: z
+    .enum(["queued", "extracting", "needs_review", "ready", "approved", "failed"])
+    .optional(),
   type: z.enum(DOCUMENT_TYPES).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   offset: z.coerce.number().int().min(0).default(0),
@@ -190,7 +253,9 @@ const approveBody = z.object({
 function parseBody<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
   const parsed = schema.safeParse(input);
   if (parsed.success) return parsed.data;
-  const message = parsed.error.issues.map((issue) => `${issue.path.join(".") || "body"}: ${issue.message}`).join("; ");
+  const message = parsed.error.issues
+    .map((issue) => `${issue.path.join(".") || "body"}: ${issue.message}`)
+    .join("; ");
   throw new AppError(400, "invalid_request", message);
 }
 
@@ -211,4 +276,3 @@ function parseJsonText(text: string): unknown {
     throw new AppError(400, "invalid_json", "The request body is not valid JSON.");
   }
 }
-

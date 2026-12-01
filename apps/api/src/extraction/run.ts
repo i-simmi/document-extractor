@@ -23,7 +23,9 @@ export interface ExtractionContext {
 }
 
 /** The one job the queue runs: extract a document, check it, and store the result or the failure. */
-export function createExtractionJob(ctx: ExtractionContext): (id: string) => Promise<RetryRequest | undefined> {
+export function createExtractionJob(
+  ctx: ExtractionContext,
+): (id: string) => Promise<RetryRequest | undefined> {
   return async (id) => {
     const doc = ctx.repo.get(id);
     if (!doc) return undefined;
@@ -33,7 +35,12 @@ export function createExtractionJob(ctx: ExtractionContext): (id: string) => Pro
     const attempt = doc.attempts + 1;
 
     if (ctx.provider.name === "claude" && spendToday(ctx) >= ctx.spendCapUsd) {
-      failJob(ctx, id, "spend_cap_reached", "The daily spend cap has been reached. Retry tomorrow or raise DAILY_SPEND_CAP_USD.");
+      failJob(
+        ctx,
+        id,
+        "spend_cap_reached",
+        "The daily spend cap has been reached. Retry tomorrow or raise DAILY_SPEND_CAP_USD.",
+      );
       return undefined;
     }
 
@@ -47,7 +54,9 @@ export function createExtractionJob(ctx: ExtractionContext): (id: string) => Pro
         ctx.repo.recordSpend(id, result.model, result.usage.costUsd, ctx.now().toISOString());
       }
 
-      const others = ctx.repo.extractedOfType(result.documentType).filter((other) => other.id !== id);
+      const others = ctx.repo
+        .extractedOfType(result.documentType)
+        .filter((other) => other.id !== id);
       const warnings: Warning[] = [
         ...validateRecord(result.documentType, result.fields).warnings,
         ...duplicateWarnings(
@@ -72,7 +81,17 @@ export function createExtractionJob(ctx: ExtractionContext): (id: string) => Pro
         },
         ctx.now().toISOString(),
       );
-      ctx.repo.addAudit([{ documentId: id, at: ctx.now().toISOString(), actor: "system", action: "extracted", field: null, before: null, after: { status, warnings: warnings.length, provider: result.provider } }]);
+      ctx.repo.addAudit([
+        {
+          documentId: id,
+          at: ctx.now().toISOString(),
+          actor: "system",
+          action: "extracted",
+          field: null,
+          before: null,
+          after: { status, warnings: warnings.length, provider: result.provider },
+        },
+      ]);
       log.info({ status, provider: result.provider, attempt }, "extraction finished");
       return undefined;
     } catch (error) {
@@ -107,7 +126,17 @@ async function toDocumentFile(ctx: ExtractionContext, doc: DocumentRecord): Prom
 
 function failJob(ctx: ExtractionContext, id: string, code: string, message: string): void {
   ctx.repo.fail(id, code, message, ctx.now().toISOString());
-  ctx.repo.addAudit([{ documentId: id, at: ctx.now().toISOString(), actor: "system", action: "failed", field: null, before: null, after: { code, message } }]);
+  ctx.repo.addAudit([
+    {
+      documentId: id,
+      at: ctx.now().toISOString(),
+      actor: "system",
+      action: "failed",
+      field: null,
+      before: null,
+      after: { code, message },
+    },
+  ]);
   ctx.logger.warn({ documentId: id, code }, "extraction failed");
 }
 

@@ -12,7 +12,9 @@ interface Result {
 describe("file detection", () => {
   it("recognises PDF, PNG and JPEG by their leading bytes, whatever the name", () => {
     expect(detectFile(Buffer.from("%PDF-1.4 rest"), "anything.bin")?.kind).toBe("pdf");
-    expect(detectFile(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), "scan.dat")?.kind).toBe("png");
+    expect(
+      detectFile(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), "scan.dat")?.kind,
+    ).toBe("png");
     expect(detectFile(Buffer.from([0xff, 0xd8, 0xff, 0xe0]), "photo.jpg")?.kind).toBe("jpeg");
   });
 
@@ -50,7 +52,9 @@ describe("upload limits and outcomes", () => {
     const harness = createHarness({ env: { MAX_UPLOAD_MB: "1" } });
     try {
       const big = new Uint8Array(1024 * 1024 + 1).fill(0x41);
-      const body = await readBody<{ results: Result[] }>(await harness.upload([{ name: "big.txt", bytes: big }]));
+      const body = await readBody<{ results: Result[] }>(
+        await harness.upload([{ name: "big.txt", bytes: big }]),
+      );
       expect(body.results[0]).toMatchObject({ status: "rejected", code: "too_large" });
     } finally {
       await harness.close();
@@ -60,7 +64,9 @@ describe("upload limits and outcomes", () => {
   it("rejects an empty file", async () => {
     const harness = createHarness();
     try {
-      const body = await readBody<{ results: Result[] }>(await harness.upload([{ name: "empty.txt", bytes: "" }]));
+      const body = await readBody<{ results: Result[] }>(
+        await harness.upload([{ name: "empty.txt", bytes: "" }]),
+      );
       expect(body.results[0]).toMatchObject({ status: "rejected", code: "empty" });
     } finally {
       await harness.close();
@@ -83,7 +89,10 @@ describe("upload limits and outcomes", () => {
     try {
       const response = await harness.app.request("/api/documents", {
         method: "POST",
-        headers: { "content-type": "multipart/form-data; boundary=x", "content-length": String(5 * 1024 * 1024) },
+        headers: {
+          "content-type": "multipart/form-data; boundary=x",
+          "content-length": String(5 * 1024 * 1024),
+        },
         body: "--x--",
       });
       expect(response.status).toBe(413);
@@ -96,9 +105,16 @@ describe("upload limits and outcomes", () => {
     const harness = createHarness();
     try {
       const bytes = sample("invoices/invoice-harbor-lane-001.txt");
-      const first = await readBody<{ results: Result[] }>(await harness.upload([{ name: "a.txt", bytes }]));
-      const second = await readBody<{ results: Result[] }>(await harness.upload([{ name: "b.txt", bytes }]));
-      expect(second.results[0]).toMatchObject({ status: "duplicate", duplicateOf: first.results[0]?.id });
+      const first = await readBody<{ results: Result[] }>(
+        await harness.upload([{ name: "a.txt", bytes }]),
+      );
+      const second = await readBody<{ results: Result[] }>(
+        await harness.upload([{ name: "b.txt", bytes }]),
+      );
+      expect(second.results[0]).toMatchObject({
+        status: "duplicate",
+        duplicateOf: first.results[0]?.id,
+      });
       const stats = await readBody<{ documents: number }>(await harness.json("GET", "/api/stats"));
       expect(stats.documents).toBe(1);
     } finally {
@@ -109,7 +125,10 @@ describe("upload limits and outcomes", () => {
   it("rejects an unknown document type in the form", async () => {
     const harness = createHarness();
     try {
-      const response = await harness.upload([{ name: "a.txt", bytes: "Invoice number: 1" }], "contract");
+      const response = await harness.upload(
+        [{ name: "a.txt", bytes: "Invoice number: 1" }],
+        "contract",
+      );
       expect(response.status).toBe(400);
     } finally {
       await harness.close();

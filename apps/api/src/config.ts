@@ -12,7 +12,10 @@ const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(8789),
   DATA_DIR: z.string().min(1).default("./data"),
   WEB_DIST_DIR: z.string().min(1).default("apps/web/dist"),
-  ANTHROPIC_API_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(1).optional()),
+  ANTHROPIC_API_KEY: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(1).optional(),
+  ),
   ANTHROPIC_MODEL: z.string().min(1).default("claude-haiku-5-5"),
   ANTHROPIC_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(60_000),
   CORS_ORIGINS: z.string().default("http://localhost:5173").transform(splitList),

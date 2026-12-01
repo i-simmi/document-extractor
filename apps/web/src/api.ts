@@ -1,4 +1,11 @@
-import type { AuditRow, DocumentStatus, DocumentSummary, DocumentType, DocumentView, UploadResult } from "./types.ts";
+import type {
+  AuditRow,
+  DocumentStatus,
+  DocumentSummary,
+  DocumentType,
+  DocumentView,
+  UploadResult,
+} from "./types.ts";
 
 /** An error the API chose to send: a stable code and a message that is safe to show. */
 export class ApiError extends Error {
@@ -16,7 +23,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = (await response.json()) as unknown;
   if (!response.ok) {
     const error = (body as { error?: { code?: string; message?: string } }).error;
-    throw new ApiError(error?.code ?? "http_error", error?.message ?? `Request failed with status ${response.status}`);
+    throw new ApiError(
+      error?.code ?? "http_error",
+      error?.message ?? `Request failed with status ${response.status}`,
+    );
   }
   return body as T;
 }
@@ -47,7 +57,10 @@ export const api = {
     const form = new FormData();
     for (const file of files) form.append("file", file);
     form.append("type", type);
-    const body = await request<{ results: UploadResult[] }>("/documents", { method: "POST", body: form });
+    const body = await request<{ results: UploadResult[] }>("/documents", {
+      method: "POST",
+      body: form,
+    });
     return body.results;
   },
 
@@ -56,7 +69,10 @@ export const api = {
   },
 
   approve(id: string, acknowledgeWarnings: boolean): Promise<DocumentView> {
-    return request<DocumentView>(`/documents/${encodeURIComponent(id)}/approve`, json("POST", { acknowledgeWarnings }));
+    return request<DocumentView>(
+      `/documents/${encodeURIComponent(id)}/approve`,
+      json("POST", { acknowledgeWarnings }),
+    );
   },
 
   retry(id: string): Promise<DocumentView> {

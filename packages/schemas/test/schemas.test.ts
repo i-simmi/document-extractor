@@ -177,7 +177,9 @@ describe("export shapes", () => {
 function fieldsWithNulls(type: (typeof DOCUMENT_TYPES)[number]): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const key of fieldKeys(type)) {
-    out[key] = ["line_items", "items", "skills", "work_history", "education"].includes(key) ? [] : null;
+    out[key] = ["line_items", "items", "skills", "work_history", "education"].includes(key)
+      ? []
+      : null;
   }
   return out;
 }

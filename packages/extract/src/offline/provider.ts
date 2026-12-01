@@ -39,13 +39,19 @@ export class OfflineExtractor implements ExtractionProvider {
     const text = await this.textOf(request.file);
     const type = request.documentType === "auto" ? classifyText(text) : request.documentType;
     if (!type) {
-      throw new ExtractionError("unknown_type", "The offline rules could not tell what kind of document this is.");
+      throw new ExtractionError(
+        "unknown_type",
+        "The offline rules could not tell what kind of document this is.",
+      );
     }
 
     const parsed = PARSERS[type](text);
     const checked = documentFieldSchemas[type].safeParse(parsed.fields);
     if (!checked.success) {
-      throw new ExtractionError("invalid_output", "The offline rules produced a record that does not match the schema.");
+      throw new ExtractionError(
+        "invalid_output",
+        "The offline rules produced a record that does not match the schema.",
+      );
     }
 
     return {
@@ -60,7 +66,8 @@ export class OfflineExtractor implements ExtractionProvider {
 
   private async textOf(file: DocumentFile): Promise<string> {
     if (file.kind === "text") return file.text;
-    if (file.kind === "pdf" && this.options.readPdfText) return this.options.readPdfText(file.base64);
+    if (file.kind === "pdf" && this.options.readPdfText)
+      return this.options.readPdfText(file.base64);
     throw new ExtractionError(
       "unsupported_input",
       file.kind === "image"

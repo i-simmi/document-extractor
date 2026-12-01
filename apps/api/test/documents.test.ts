@@ -52,7 +52,9 @@ describe("extraction through the API", () => {
     const doc = await getDocument(id);
     expect(doc.status).toBe("needs_review");
     expect(doc.warnings.map((warning) => warning.code)).toEqual(["line_items_mismatch"]);
-    const exported = await readBody<{ count: number }>(await harness.json("GET", "/api/export?type=invoice"));
+    const exported = await readBody<{ count: number }>(
+      await harness.json("GET", "/api/export?type=invoice"),
+    );
     expect(exported.count).toBe(0);
   });
 
@@ -72,7 +74,11 @@ describe("extraction through the API", () => {
   });
 
   it("extracts a text-layer PDF through the PDF reader", async () => {
-    const id = await uploadOne("crescent.pdf", sample("invoices/invoice-crescent-101.pdf"), "invoice");
+    const id = await uploadOne(
+      "crescent.pdf",
+      sample("invoices/invoice-crescent-101.pdf"),
+      "invoice",
+    );
     const doc = await getDocument(id);
     expect(doc.documentType).toBe("invoice");
     expect(doc.fields?.invoice_number).toBe("COS-5520");
@@ -99,16 +105,18 @@ describe("review, corrections and audit", () => {
     expect(body.status).toBe("ready");
     expect(body.warnings).toEqual([]);
 
-    const audit = await readBody<{ items: { action: string; field: string | null; before: unknown; after: unknown }[] }>(
-      await harness.json("GET", `/api/documents/${id}/audit`),
-    );
+    const audit = await readBody<{
+      items: { action: string; field: string | null; before: unknown; after: unknown }[];
+    }>(await harness.json("GET", `/api/documents/${id}/audit`));
     const subtotal = audit.items.find((entry) => entry.field === "subtotal");
     expect(subtotal).toMatchObject({ action: "corrected", before: "290.00", after: "280.00" });
   });
 
   it("rejects a correction that breaks the schema, and names the field", async () => {
     const id = await uploadOne("harbor-lane.txt", sample("invoices/invoice-harbor-lane-001.txt"));
-    const response = await harness.json("PATCH", `/api/documents/${id}`, { fields: { currency: 978 } });
+    const response = await harness.json("PATCH", `/api/documents/${id}`, {
+      fields: { currency: 978 },
+    });
     expect(response.status).toBe(400);
     const body = await readBody<{ error: { code: string; message: string } }>(response);
     expect(body.error.code).toBe("invalid_fields");
@@ -116,7 +124,9 @@ describe("review, corrections and audit", () => {
 
   it("refuses fields the schema does not have", async () => {
     const id = await uploadOne("harbor-lane.txt", sample("invoices/invoice-harbor-lane-001.txt"));
-    const response = await harness.json("PATCH", `/api/documents/${id}`, { fields: { approved_by: "me" } });
+    const response = await harness.json("PATCH", `/api/documents/${id}`, {
+      fields: { approved_by: "me" },
+    });
     expect(response.status).toBe(400);
   });
 
@@ -126,7 +136,9 @@ describe("review, corrections and audit", () => {
     expect(blocked.status).toBe(409);
     expect((await readBody<{ error: { code: string } }>(blocked)).error.code).toBe("warnings_open");
 
-    const acknowledged = await harness.json("POST", `/api/documents/${id}/approve`, { acknowledgeWarnings: true });
+    const acknowledged = await harness.json("POST", `/api/documents/${id}/approve`, {
+      acknowledgeWarnings: true,
+    });
     expect(acknowledged.status).toBe(200);
     expect((await readBody<DocumentView>(acknowledged)).status).toBe("approved");
   });
@@ -134,18 +146,26 @@ describe("review, corrections and audit", () => {
   it("refuses to approve a record with a required field missing", async () => {
     const id = await uploadOne("harbor-lane.txt", sample("invoices/invoice-harbor-lane-001.txt"));
     await harness.json("PATCH", `/api/documents/${id}`, { fields: { invoice_number: null } });
-    const response = await harness.json("POST", `/api/documents/${id}/approve`, { acknowledgeWarnings: true });
-    expect((await readBody<{ error: { code: string } }>(response)).error.code).toBe("missing_required");
+    const response = await harness.json("POST", `/api/documents/${id}/approve`, {
+      acknowledgeWarnings: true,
+    });
+    expect((await readBody<{ error: { code: string } }>(response)).error.code).toBe(
+      "missing_required",
+    );
   });
 
   it("clears approval when a correction changes an approved record", async () => {
     const id = await uploadOne("harbor-lane.txt", sample("invoices/invoice-harbor-lane-001.txt"));
     await harness.json("POST", `/api/documents/${id}/approve`);
     const edited = await readBody<DocumentView>(
-      await harness.json("PATCH", `/api/documents/${id}`, { fields: { supplier_name: "Harbor Lane Supplies Limited" } }),
+      await harness.json("PATCH", `/api/documents/${id}`, {
+        fields: { supplier_name: "Harbor Lane Supplies Limited" },
+      }),
     );
     expect(edited.status).toBe("ready");
-    const audit = await readBody<{ items: { action: string }[] }>(await harness.json("GET", `/api/documents/${id}/audit`));
+    const audit = await readBody<{ items: { action: string }[] }>(
+      await harness.json("GET", `/api/documents/${id}/audit`),
+    );
     expect(audit.items.map((entry) => entry.action)).toContain("approval_cleared");
   });
 
@@ -160,7 +180,9 @@ describe("review, corrections and audit", () => {
 describe("export", () => {
   it("exports only approved records, as CSV with escaped cells", async () => {
     const id = await uploadOne("harbor-lane.txt", sample("invoices/invoice-harbor-lane-001.txt"));
-    await harness.json("PATCH", `/api/documents/${id}`, { fields: { supplier_name: 'Harbor "Lane", Ltd' } });
+    await harness.json("PATCH", `/api/documents/${id}`, {
+      fields: { supplier_name: 'Harbor "Lane", Ltd' },
+    });
     await harness.json("POST", `/api/documents/${id}/approve`);
 
     const response = await harness.json("GET", "/api/export?type=invoice&format=csv");
@@ -174,16 +196,19 @@ describe("export", () => {
   it("writes one row per line item in line mode", async () => {
     const id = await uploadOne("harbor-lane.txt", sample("invoices/invoice-harbor-lane-001.txt"));
     await harness.json("POST", `/api/documents/${id}/approve`);
-    const text = await (await harness.json("GET", "/api/export?type=invoice&format=csv&lines=true")).text();
+    const text = await (
+      await harness.json("GET", "/api/export?type=invoice&format=csv&lines=true")
+    ).text();
     expect(text.trim().split("\r\n")).toHaveLength(4);
   });
 
   it("returns JSON records for approved documents only", async () => {
     const id = await uploadOne("harbor-lane.txt", sample("invoices/invoice-harbor-lane-001.txt"));
     await harness.json("POST", `/api/documents/${id}/approve`);
-    const body = await readBody<{ count: number; records: { id: string; fields: { total: string } }[] }>(
-      await harness.json("GET", "/api/export?type=invoice"),
-    );
+    const body = await readBody<{
+      count: number;
+      records: { id: string; fields: { total: string } }[];
+    }>(await harness.json("GET", "/api/export?type=invoice"));
     expect(body.count).toBe(1);
     expect(body.records[0]).toMatchObject({ id, fields: { total: "157.08" } });
   });
@@ -206,9 +231,11 @@ describe("listing, stats and the file", () => {
 
   it("reports counts by status and the spend", async () => {
     await uploadOne("harbor-lane.txt", sample("invoices/invoice-harbor-lane-001.txt"));
-    const stats = await readBody<{ documents: number; byStatus: Record<string, number>; provider: { name: string } }>(
-      await harness.json("GET", "/api/stats"),
-    );
+    const stats = await readBody<{
+      documents: number;
+      byStatus: Record<string, number>;
+      provider: { name: string };
+    }>(await harness.json("GET", "/api/stats"));
     expect(stats.documents).toBe(1);
     expect(stats.byStatus.ready).toBe(1);
     expect(stats.provider.name).toBe("offline");

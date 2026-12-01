@@ -16,9 +16,12 @@ const JPEG_MAGIC = Buffer.from([0xff, 0xd8, 0xff]);
  * bytes that decode as UTF-8 with no NUL bytes.
  */
 export function detectFile(bytes: Buffer, fileName: string): DetectedFile | undefined {
-  if (bytes.subarray(0, 5).equals(PDF_MAGIC)) return { kind: "pdf", mediaType: "application/pdf", extension: "pdf" };
-  if (bytes.subarray(0, 8).equals(PNG_MAGIC)) return { kind: "png", mediaType: "image/png", extension: "png" };
-  if (bytes.subarray(0, 3).equals(JPEG_MAGIC)) return { kind: "jpeg", mediaType: "image/jpeg", extension: "jpg" };
+  if (bytes.subarray(0, 5).equals(PDF_MAGIC))
+    return { kind: "pdf", mediaType: "application/pdf", extension: "pdf" };
+  if (bytes.subarray(0, 8).equals(PNG_MAGIC))
+    return { kind: "png", mediaType: "image/png", extension: "png" };
+  if (bytes.subarray(0, 3).equals(JPEG_MAGIC))
+    return { kind: "jpeg", mediaType: "image/jpeg", extension: "jpg" };
   if (fileName.toLowerCase().endsWith(".txt") && isPlainText(bytes)) {
     return { kind: "text", mediaType: "text/plain; charset=utf-8", extension: "txt" };
   }

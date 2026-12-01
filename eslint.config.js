@@ -5,7 +5,16 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/data/**", "**/coverage/**", "samples/**", "tools/diagrams/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/node_modules/**",
+      "**/data/**",
+      "**/coverage/**",
+      "samples/**",
+      "tools/diagrams/**",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

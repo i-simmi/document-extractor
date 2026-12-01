@@ -32,7 +32,13 @@ export function sampleCases(): SampleCase[] {
         const expected = JSON.parse(readFileSync(join(SAMPLES_DIR, dir, expectedFile), "utf8")) as {
           fields: Record<string, unknown>;
         };
-        return { name: base, type, kind: kindOf(file), file: join(dir, file), expected: expected.fields };
+        return {
+          name: base,
+          type,
+          kind: kindOf(file),
+          file: join(dir, file),
+          expected: expected.fields,
+        };
       }),
   );
 }
@@ -76,5 +82,9 @@ export function scoreCase(sample: SampleCase, actual: Record<string, unknown>) {
     key,
     correct: fieldMatches(expected, actual[key]),
   }));
-  return { results, correct: results.filter((result) => result.correct).length, total: results.length };
+  return {
+    results,
+    correct: results.filter((result) => result.correct).length,
+    total: results.length,
+  };
 }

@@ -1,4 +1,5 @@
-export type DocumentStatus = "queued" | "extracting" | "needs_review" | "ready" | "approved" | "failed";
+export type DocumentStatus =
+  "queued" | "extracting" | "needs_review" | "ready" | "approved" | "failed";
 export type DocumentType = "invoice" | "receipt" | "cv";
 
 export interface Warning {

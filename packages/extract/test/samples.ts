@@ -25,7 +25,9 @@ export function textSamples(): TextSample[] {
       .sort()
       .map((file) => {
         const base = file.replace(/\.txt$/, "");
-        const expected = JSON.parse(readFileSync(join(SAMPLES_DIR, dir, `${base}.expected.json`), "utf8")) as {
+        const expected = JSON.parse(
+          readFileSync(join(SAMPLES_DIR, dir, `${base}.expected.json`), "utf8"),
+        ) as {
           type: DocumentType;
           fields: Record<string, unknown>;
         };

@@ -1,5 +1,13 @@
 import type { InvoiceFields, LineItem } from "@doc-extractor/schemas";
-import { currencyOf, evidenceOf, firstLine, labelled, linesOf, parseDate, type Found } from "./helpers.ts";
+import {
+  currencyOf,
+  evidenceOf,
+  firstLine,
+  labelled,
+  linesOf,
+  parseDate,
+  type Found,
+} from "./helpers.ts";
 import type { ParsedDocument } from "./parsed.ts";
 
 // Columns are two spaces apart in the text samples and one space apart in extracted PDF text.
@@ -7,9 +15,18 @@ const TABLE_ROW = /^(.+?)\s+(\d+)\s+(\d+\.\d{2})\s+(\d+\.\d{2})\s*$/;
 
 export function parseInvoice(text: string): ParsedDocument<InvoiceFields> {
   const supplier = supplierName(text);
-  const taxId = labelled(text, /^\s*(?:vat reg(?:istration)?(?: no\.?)?|vat no|tax id)\s*:\s*(.+?)\s*$/i);
-  const number = labelled(text, /^\s*invoice\s*(?:number|no\.?|#)?\s*:?\s*([A-Z0-9][A-Z0-9/-]*\d[A-Z0-9/-]*)\s*$/i);
-  const invoiceDate = dateOf(text, [/^\s*invoice\s+date\s*:\s*(.+?)\s*$/i, /^\s*date\s*:\s*(.+?)\s*$/i]);
+  const taxId = labelled(
+    text,
+    /^\s*(?:vat reg(?:istration)?(?: no\.?)?|vat no|tax id)\s*:\s*(.+?)\s*$/i,
+  );
+  const number = labelled(
+    text,
+    /^\s*invoice\s*(?:number|no\.?|#)?\s*:?\s*([A-Z0-9][A-Z0-9/-]*\d[A-Z0-9/-]*)\s*$/i,
+  );
+  const invoiceDate = dateOf(text, [
+    /^\s*invoice\s+date\s*:\s*(.+?)\s*$/i,
+    /^\s*date\s*:\s*(.+?)\s*$/i,
+  ]);
   const dueDate = dateOf(text, [/^\s*(?:due date|payment due|due)\s*:\s*(.+?)\s*$/i]);
   const currency = currencyOf(text);
   const subtotal = money(text, /^\s*subtotal\s*:?\s*(\d+\.\d{2})\s*$/i);
@@ -61,7 +78,8 @@ export function supplierName(text: string): Found<string> | undefined {
   for (const line of linesOf(text)) {
     const value = line.trim();
     if (value === "" || value.includes(":")) continue;
-    if (/^(tax\s+)?invoice$/i.test(value) || /^resent copy/i.test(value) || /^vat\b/i.test(value)) continue;
+    if (/^(tax\s+)?invoice$/i.test(value) || /^resent copy/i.test(value) || /^vat\b/i.test(value))
+      continue;
     return { value, evidence: evidenceOf(line) };
   }
   return undefined;

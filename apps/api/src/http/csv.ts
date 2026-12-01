@@ -4,7 +4,10 @@ const FORMULA_START = /^[=+@\t\r]/;
 const NEGATIVE_NUMBER = /^-\d+(\.\d+)?$/;
 
 export function csvCell(value: string): string {
-  const neutral = FORMULA_START.test(value) || (value.startsWith("-") && !NEGATIVE_NUMBER.test(value)) ? `'${value}` : value;
+  const neutral =
+    FORMULA_START.test(value) || (value.startsWith("-") && !NEGATIVE_NUMBER.test(value))
+      ? `'${value}`
+      : value;
   return /[",\r\n]/.test(neutral) ? `"${neutral.replaceAll('"', '""')}"` : neutral;
 }
 

@@ -18,14 +18,21 @@ const WANTED = ["crescent-101", "oakfield-102", "quayside-image"];
 const cases = sampleCases().filter((sample) => WANTED.some((name) => sample.name.endsWith(name)));
 if (cases.length !== WANTED.length) throw new Error("the live sample set is missing a file");
 
-const client = new Anthropic({ apiKey: config.ANTHROPIC_API_KEY, timeout: config.ANTHROPIC_TIMEOUT_MS, maxRetries: 0 });
+const client = new Anthropic({
+  apiKey: config.ANTHROPIC_API_KEY,
+  timeout: config.ANTHROPIC_TIMEOUT_MS,
+  maxRetries: 0,
+});
 const api: MessagesApi = {
-  parse: (body) => client.messages.parse(body as unknown as Anthropic.MessageCreateParamsNonStreaming),
+  parse: (body) =>
+    client.messages.parse(body as unknown as Anthropic.MessageCreateParamsNonStreaming),
 };
 const extractor = new ClaudeExtractor(api, config.ANTHROPIC_MODEL);
 
 process.stdout.write(`Model: ${config.ANTHROPIC_MODEL}. Requests: ${cases.length}.\n\n`);
-process.stdout.write("| Sample | Correct | Latency | Input tokens | Output tokens | Cost (USD) |\n|---|---|---|---|---|---|\n");
+process.stdout.write(
+  "| Sample | Correct | Latency | Input tokens | Output tokens | Cost (USD) |\n|---|---|---|---|---|---|\n",
+);
 
 let totalCost = 0;
 for (const sample of cases) {

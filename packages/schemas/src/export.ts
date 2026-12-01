@@ -1,7 +1,12 @@
 // Columns live next to the schemas so the export cannot drift from the form. Quoting is the API's job.
 import { type AnyFields, type DocumentType, type LineItem, fieldKeys } from "./documents.ts";
 
-const LINE_COLUMNS = ["line_description", "line_quantity", "line_unit_price", "line_amount"] as const;
+const LINE_COLUMNS = [
+  "line_description",
+  "line_quantity",
+  "line_unit_price",
+  "line_amount",
+] as const;
 
 const LIST_KEYS = new Set(["line_items", "items", "skills", "work_history", "education"]);
 
@@ -18,12 +23,21 @@ export function exportColumns(type: DocumentType, lineMode: boolean): string[] {
 
 interface CvLists {
   skills: string[];
-  work_history: { title: string | null; company: string | null; start: string | null; end: string | null }[];
+  work_history: {
+    title: string | null;
+    company: string | null;
+    start: string | null;
+    end: string | null;
+  }[];
   education: { qualification: string | null; institution: string | null; end: string | null }[];
 }
 
 // Line mode repeats the header fields on every line row, so each row can be filtered on its own.
-export function exportRows(type: DocumentType, fields: AnyFields, lineMode: boolean): Record<string, string>[] {
+export function exportRows(
+  type: DocumentType,
+  fields: AnyFields,
+  lineMode: boolean,
+): Record<string, string>[] {
   const record = fields as unknown as Record<string, unknown>;
   const scalar: Record<string, string> = {};
   for (const key of fieldKeys(type)) {
@@ -38,10 +52,16 @@ export function exportRows(type: DocumentType, fields: AnyFields, lineMode: bool
         skills: cv.skills.join("; "),
         // Each job and qualification is one readable phrase, so the CSV stays one row per person.
         work_history: cv.work_history
-          .map((job) => `${textOf(job.title)} at ${textOf(job.company)} (${textOf(job.start)} to ${textOf(job.end)})`)
+          .map(
+            (job) =>
+              `${textOf(job.title)} at ${textOf(job.company)} (${textOf(job.start)} to ${textOf(job.end)})`,
+          )
           .join("; "),
         education: cv.education
-          .map((edu) => `${textOf(edu.qualification)}, ${textOf(edu.institution)} (${textOf(edu.end)})`)
+          .map(
+            (edu) =>
+              `${textOf(edu.qualification)}, ${textOf(edu.institution)} (${textOf(edu.end)})`,
+          )
           .join("; "),
       },
     ];
@@ -52,7 +72,9 @@ export function exportRows(type: DocumentType, fields: AnyFields, lineMode: bool
     return [{ ...scalar, line_count: String(lines.length) }];
   }
   if (lines.length === 0) {
-    return [{ ...scalar, line_description: "", line_quantity: "", line_unit_price: "", line_amount: "" }];
+    return [
+      { ...scalar, line_description: "", line_quantity: "", line_unit_price: "", line_amount: "" },
+    ];
   }
   return lines.map((line) => ({
     ...scalar,
