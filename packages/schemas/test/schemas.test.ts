@@ -121,6 +121,14 @@ describe("document schemas", () => {
     expect(text).not.toContain('"minimum"');
   });
 
+  it("stays under the structured-output limit of 16 union-typed parameters", () => {
+    for (const type of DOCUMENT_TYPES) {
+      const json = JSON.stringify(z.toJSONSchema(extractionSchema(type)));
+      const unions = json.match(/"anyOf"/g)?.length ?? 0;
+      expect(unions, type).toBeLessThanOrEqual(16);
+    }
+  });
+
   it("requires an evidence entry for every field in the extraction schema", () => {
     for (const type of DOCUMENT_TYPES) {
       const shape = extractionSchema(type).shape.evidence.shape;

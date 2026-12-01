@@ -100,16 +100,17 @@ export function fieldKeys(type: DocumentType): string[] {
 }
 
 // Evidence is what the reviewer reads to see where a value came from. It is not proof.
+// It is a plain string, empty when there is none, not nullable: structured outputs allow only
+// 16 union-typed parameters per schema, and the fields already use most of that budget.
 export function extractionSchema(type: DocumentType) {
   const evidenceShape = Object.fromEntries(
     fieldKeys(type).map((key) => [
       key,
       z
         .string()
-        .nullable()
-        .describe("The short exact words from the document this field came from (at most 120 characters); null if none"),
+        .describe("The short exact words from the document this field came from (at most 120 characters); empty string if none"),
     ]),
-  ) as Record<string, z.ZodNullable<z.ZodString>>;
+  );
   return z.object({
     fields: documentFieldSchemas[type],
     evidence: z.object(evidenceShape),

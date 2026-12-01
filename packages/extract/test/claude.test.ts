@@ -36,7 +36,7 @@ const invoiceFields = {
   tax: null,
   total: "319.00",
 };
-const invoiceEvidence = Object.fromEntries(Object.keys(invoiceFields).map((key) => [key, null]));
+const invoiceEvidence = Object.fromEntries(Object.keys(invoiceFields).map((key) => [key, ""]));
 const invoiceAnswer = { fields: invoiceFields, evidence: invoiceEvidence };
 
 const pdf = { kind: "pdf", base64: "JVBERi0xLjQ=" } as const;

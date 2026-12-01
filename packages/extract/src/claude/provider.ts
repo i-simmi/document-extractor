@@ -52,7 +52,7 @@ export class ClaudeExtractor implements ExtractionProvider {
     return {
       documentType: type,
       fields: parsed.fields as AnyFields,
-      evidence: parsed.evidence,
+      evidence: blankEvidenceToNull(parsed.evidence),
       provider: "claude",
       model: this.model,
       usage,
@@ -127,6 +127,11 @@ function documentBlock(file: DocumentFile): Record<string, unknown> {
     case "text":
       return { type: "text", text: documentText(file.text) };
   }
+}
+
+/** The model writes "" when a field has no evidence; the rest of the system uses null for that. */
+function blankEvidenceToNull(evidence: Record<string, string>): Record<string, string | null> {
+  return Object.fromEntries(Object.entries(evidence).map(([key, text]) => [key, text.trim() === "" ? null : text]));
 }
 
 function messageOf(error: unknown): string {
