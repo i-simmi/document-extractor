@@ -1,0 +1,25 @@
+{
+  "name": "@doc-extractor/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hono HTTP API: uploads, the extraction job queue, review, audit trail, export and stats.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.15.0",
+    "@doc-extractor/extract": "workspace:*",
+    "@doc-extractor/schemas": "workspace:*",
+    "@hono/node-server": "2.1.11",
+    "hono": "4.13.23",
+    "pdf-parse": "2.4.5",
+    "pino": "10.4.0",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  }
+}
