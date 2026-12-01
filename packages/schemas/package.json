@@ -1,0 +1,15 @@
+{
+  "name": "@doc-extractor/schemas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zod schemas for invoices, receipts and CVs: the single source of truth for extraction, validation, the review form and CSV columns.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

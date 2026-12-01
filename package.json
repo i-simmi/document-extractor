@@ -1,0 +1,37 @@
+{
+  "name": "document-extractor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Upload invoices, receipts or CVs, extract structured fields with Claude (or an offline fallback), review them, and export approved records.",
+  "license": "MIT",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter @doc-extractor/api start",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "samples": "tsx tools/samples/generate.ts",
+    "smoke:live": "tsx tools/smoke-live.ts",
+    "diagrams": "python tools/diagrams/render.py",
+    "diagrams:check": "python tools/diagrams/render.py --check"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,15 @@
+# Secrets: never commit keys
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+coverage/
+*.log
+
+# Runtime data: uploads and the SQLite database
+data/
+
+# Python cache from the diagram tool
+__pycache__/

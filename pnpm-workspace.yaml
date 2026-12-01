@@ -1,0 +1,8 @@
+# pnpm workspace: the shared schemas, the extraction logic, the API and the web app.
+packages:
+  - "packages/*"
+  - "apps/*"
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - "@anthropic-ai/sdk@1.15.0"
