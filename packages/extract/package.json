@@ -1,0 +1,17 @@
+{
+  "name": "@doc-extractor/extract",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Framework-free extraction: Claude and offline providers, document classifier, validation rules and duplicate detection.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.15.0",
+    "@doc-extractor/schemas": "workspace:*",
+    "zod": "4.6.7"
+  }
+}
