@@ -2,7 +2,8 @@ import type { InvoiceFields, LineItem } from "@doc-extractor/schemas";
 import { currencyOf, evidenceOf, firstLine, labelled, linesOf, parseDate, type Found } from "./helpers.ts";
 import type { ParsedDocument } from "./parsed.ts";
 
-const TABLE_ROW = /^(.+?)\s{2,}(\d+)\s+(\d+\.\d{2})\s+(\d+\.\d{2})\s*$/;
+// Columns are two spaces apart in the text samples and one space apart in extracted PDF text.
+const TABLE_ROW = /^(.+?)\s+(\d+)\s+(\d+\.\d{2})\s+(\d+\.\d{2})\s*$/;
 
 export function parseInvoice(text: string): ParsedDocument<InvoiceFields> {
   const supplier = supplierName(text);
