@@ -1,12 +1,5 @@
-/**
- * The document schemas: one Zod object per document type. This file is the single source of
- * truth for four things: the structured output the model must return, the server-side check of
- * that output, the rows and cells of the review form, and the CSV columns of an export.
- *
- * Every field is nullable. "Not found in the document" must be a valid answer; the model is told
- * to return null instead of guessing, and the validation rules then decide whether null blocks
- * export.
- */
+// Every field is nullable on purpose: "not in the document" must be a valid answer, so the model
+// returns null instead of guessing, and the validation rules decide whether null blocks export.
 import { z } from "zod";
 
 /** The document types the product understands. */
@@ -106,10 +99,7 @@ export function fieldKeys(type: DocumentType): string[] {
   return Object.keys(documentFieldSchemas[type].shape);
 }
 
-/**
- * The model's full answer: the fields plus one evidence string per field (the text the value was
- * read from, or null). Evidence is shown to the reviewer; it is never trusted as proof.
- */
+// Evidence is what the reviewer reads to see where a value came from. It is not proof.
 export function extractionSchema(type: DocumentType) {
   const evidenceShape = Object.fromEntries(
     fieldKeys(type).map((key) => [
@@ -124,12 +114,6 @@ export function extractionSchema(type: DocumentType) {
     fields: documentFieldSchemas[type],
     evidence: z.object(evidenceShape),
   });
-}
-
-/** The parsed shape of an extraction: fields plus per-field evidence. */
-export interface ExtractionOutput<T extends DocumentType> {
-  fields: FieldsFor<T>;
-  evidence: Record<string, string | null>;
 }
 
 /** The kind of input control a field needs in the review form. */
@@ -157,7 +141,6 @@ const lineColumns: ColumnSpec[] = [
   { key: "amount", label: "Amount", kind: "money" },
 ];
 
-/** The review form layout for each type. Every schema key has exactly one spec (tested). */
 export const fieldSpecs: Record<DocumentType, FieldSpec[]> = {
   invoice: [
     { key: "supplier_name", label: "Supplier", kind: "text" },
@@ -210,10 +193,7 @@ export const fieldSpecs: Record<DocumentType, FieldSpec[]> = {
   ],
 };
 
-/**
- * Fields that must be present before a record can be exported. A null here turns the record into
- * "needs_review" and blocks approval.
- */
+// A null here makes the record needs_review and blocks approval.
 export const requiredForExport: Record<DocumentType, string[]> = {
   invoice: ["supplier_name", "invoice_number", "invoice_date", "currency", "total"],
   receipt: ["merchant", "date", "currency", "total"],

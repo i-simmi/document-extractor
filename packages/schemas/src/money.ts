@@ -1,16 +1,8 @@
-/**
- * Money handling. The model returns amounts as decimal strings ("1234.50"); every calculation
- * happens on integer minor units (cents) so that 0.1 + 0.2 style rounding never reaches a check.
- */
-
-/** A decimal amount with at most two places after the dot, optionally negative. */
+// Amounts arrive as decimal strings and are compared as integer minor units: binary floats
+// would make 0.1 + 0.2 style sums drift by a cent and fail a correct invoice.
 const DECIMAL = /^-?\d+(\.\d{1,2})?$/;
 
-/**
- * Parse a decimal string into integer minor units (2 decimal places).
- * Returns undefined when the text is not a plain decimal, so the caller can raise a warning
- * instead of guessing. "12" -> 1200, "-3.1" -> -310.
- */
+/** Parse "1234.50" to 123450. Returns undefined for anything that is not a plain decimal. */
 export function toMinorUnits(value: string): number | undefined {
   const trimmed = value.trim();
   if (!DECIMAL.test(trimmed)) return undefined;
@@ -20,14 +12,9 @@ export function toMinorUnits(value: string): number | undefined {
   return negative ? -minor : minor;
 }
 
-/** Format integer minor units as a plain decimal string with two places: 1200 -> "12.00". */
+/** Format minor units back to two decimal places: 1200 to "12.00". */
 export function fromMinorUnits(minor: number): string {
   const sign = minor < 0 ? "-" : "";
   const abs = Math.abs(minor);
   return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
-}
-
-/** True when a value is a plain decimal string (the shape the schemas ask the model for). */
-export function isDecimalString(value: string): boolean {
-  return DECIMAL.test(value.trim());
 }

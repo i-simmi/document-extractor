@@ -1,11 +1,9 @@
-/**
- * Date helpers. Dates travel as ISO calendar dates (YYYY-MM-DD). Checking them here, rather than
- * trusting the model, catches "2026-02-30" and similar impossible dates.
- */
-
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** True for a real calendar date written as YYYY-MM-DD (leap years included). */
+/**
+ * Checks the calendar, not just the shape: Date.UTC rolls 2026-02-30 into March, so a round
+ * trip that compares the parts catches it.
+ */
 export function isIsoDate(value: string): boolean {
   const match = ISO_DATE.exec(value.trim());
   if (!match) return false;
@@ -14,7 +12,7 @@ export function isIsoDate(value: string): boolean {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
-/** Turn a valid ISO date into a comparable number (days since the epoch). Undefined when invalid. */
+/** Days since the epoch, so two dates can be compared with subtraction. Undefined when invalid. */
 export function isoDateToDays(value: string): number | undefined {
   if (!isIsoDate(value)) return undefined;
   return Date.parse(`${value.trim()}T00:00:00Z`) / 86_400_000;

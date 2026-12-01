@@ -1,16 +1,10 @@
-/**
- * CSV and JSON export shapes. The columns are defined here so that the export, the review form
- * and the schema cannot drift apart. A CSV cell is a plain string; quoting is done in the API.
- */
+// Columns live next to the schemas so the export cannot drift from the form. Quoting is the API's job.
 import { type AnyFields, type DocumentType, type LineItem, fieldKeys } from "./documents.ts";
 
-/** Flat columns that come from a line-item list. */
 const LINE_COLUMNS = ["line_description", "line_quantity", "line_unit_price", "line_amount"] as const;
 
-/** Top-level keys that are list-valued; they become summary cells or line columns, not plain cells. */
 const LIST_KEYS = new Set(["line_items", "items", "skills", "work_history", "education"]);
 
-/** The ordered CSV column names for one document type. */
 export function exportColumns(type: DocumentType, lineMode: boolean): string[] {
   const scalar = fieldKeys(type).filter((key) => !LIST_KEYS.has(key));
   if (type === "cv") {
@@ -22,17 +16,13 @@ export function exportColumns(type: DocumentType, lineMode: boolean): string[] {
   return [...scalar, "line_count"];
 }
 
-/** The CV list fields as read back from a record. */
 interface CvLists {
   skills: string[];
   work_history: { title: string | null; company: string | null; start: string | null; end: string | null }[];
   education: { qualification: string | null; institution: string | null; end: string | null }[];
 }
 
-/**
- * Turn one record into one or more CSV rows. Invoices and receipts give one row per record, or
- * one row per line item in line mode (the header fields repeat on each row).
- */
+// Line mode repeats the header fields on every line row, so each row can be filtered on its own.
 export function exportRows(type: DocumentType, fields: AnyFields, lineMode: boolean): Record<string, string>[] {
   const record = fields as unknown as Record<string, unknown>;
   const scalar: Record<string, string> = {};

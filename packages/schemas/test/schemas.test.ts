@@ -9,7 +9,6 @@ import {
   fieldSpecs,
   fromMinorUnits,
   invoiceFields,
-  isDecimalString,
   isIsoCurrency,
   isIsoDate,
   isPlausibleEmail,
@@ -36,11 +35,9 @@ describe("money", () => {
     expect(toMinorUnits("")).toBeUndefined();
   });
 
-  it("formats minor units back to two places and recognises decimal strings", () => {
+  it("formats minor units back to two places", () => {
     expect(fromMinorUnits(1200)).toBe("12.00");
     expect(fromMinorUnits(-5)).toBe("-0.05");
-    expect(isDecimalString("99.9")).toBe(true);
-    expect(isDecimalString("99,9")).toBe(false);
   });
 });
 
