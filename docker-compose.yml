@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    image: document-extractor:local
+    ports:
+      - "8789:8789"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - documents-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  documents-data:

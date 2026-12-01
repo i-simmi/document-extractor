@@ -29,6 +29,11 @@ const app = createApp(runtime.services, {
 const server = serve({ fetch: app.fetch, port: config.PORT }, (info) => {
   logger.info({ port: info.port, provider: runtime.services.provider.name }, "listening");
 });
+server.on("error", (error: NodeJS.ErrnoException) => {
+  const reason = error.code === "EADDRINUSE" ? `port ${config.PORT} is already in use` : error.message;
+  process.stderr.write(`The server could not start: ${reason}.\n`);
+  process.exit(1);
+});
 
 let stopping = false;
 function shutdown(signal: NodeJS.Signals): void {

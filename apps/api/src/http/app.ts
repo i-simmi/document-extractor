@@ -62,7 +62,9 @@ export function createApp(services: Services, options: AppOptions = {}): Hono<Ap
   if (options.webDistDir) {
     const root = options.webDistDir;
     app.use("/*", serveStatic({ root }));
-    app.get("*", serveStatic({ path: join(root, "index.html") }));
+    // Client-side routes fall back to the app shell; unknown API paths stay a JSON 404.
+    const shell = serveStatic({ path: join(root, "index.html") });
+    app.get("*", (c, next) => (c.req.path.startsWith("/api/") ? next() : shell(c, next)));
   }
 
   app.notFound((c) => c.json({ error: { code: "not_found", message: "Not found." } }, 404));
