@@ -12,16 +12,17 @@
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
-    "start": "pnpm --filter @doc-extractor/api start",
+    "start": "tsx apps/api/src/server.ts",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "samples": "tsx tools/samples/generate.ts",
-    "smoke:live": "tsx tools/smoke-live.ts",
+    "smoke:live": "tsx apps/api/scripts/smoke-live.ts",
     "diagrams": "python tools/diagrams/render.py",
-    "diagrams:check": "python tools/diagrams/render.py --check"
+    "diagrams:check": "python tools/diagrams/render.py --check",
+    "accuracy": "tsx apps/api/scripts/accuracy.ts",
+    "samples": "tsx tools/samples/generate.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
