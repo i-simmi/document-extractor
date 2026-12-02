@@ -152,7 +152,7 @@ apps/api           Hono server: config, SQLite repository, queue, routes, script
 apps/web           React and Vite review app
 samples/           fictional invoices, receipts and CVs with expected output
 tools/samples      generator for the PDFs and the receipt image
-tools/diagrams     diagram renderer shared with my other projects (copied unchanged)
+tools/diagrams     diagram renderer (the same one my other projects use)
 docs/src           diagram sources; docs/*.svg are the rendered pictures
 docs/decisions.md  the decisions I made and why
 ```
